@@ -45,20 +45,56 @@ except ImportError:  # so syntax/data tests can run without streamlit
     st = None
 
 BASE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_CSV = os.path.join(BASE, "..", "master_evidence_register.csv")
+
+
+def _resolve_path(*candidates):
+    """Return the first candidate path that exists.
+
+    On Streamlit Cloud the data files sit next to app.py in the
+    repository root, so same-folder candidates are listed first.
+    Locally the dashboard lives in dashboard/ and the data files are
+    in the parent project folder, so those paths are the fallback.
+    If no candidate exists, return the first (same-folder) one so
+    the error message names the expected location; no data is invented.
+    """
+    for candidate in candidates:
+        if os.path.isfile(candidate):
+            return candidate
+    return candidates[0]
+
+
+DEFAULT_CSV = _resolve_path(
+    os.path.join(BASE, "master_evidence_register.csv"),
+    os.path.join(BASE, "..", "master_evidence_register.csv"),
+)
 REPRO_OUTPUT = os.path.join(BASE, "..", "engines", "reproducibility", "output")
-DEFAULT_FAILURE_MEMORY = os.path.join(REPRO_OUTPUT, "failure_memory.json")
-DEFAULT_TEST_LOG = os.path.join(REPRO_OUTPUT, "test_log.jsonl")
-DEFAULT_OPPORTUNITIES = os.path.join(
-    BASE, "..", "engines", "opportunity_miner", "output", "opportunities.json")
+DEFAULT_FAILURE_MEMORY = _resolve_path(
+    os.path.join(BASE, "failure_memory.json"),
+    os.path.join(REPRO_OUTPUT, "failure_memory.json"),
+)
+DEFAULT_TEST_LOG = _resolve_path(
+    os.path.join(BASE, "test_log.jsonl"),
+    os.path.join(REPRO_OUTPUT, "test_log.jsonl"),
+)
+DEFAULT_OPPORTUNITIES = _resolve_path(
+    os.path.join(BASE, "opportunities.json"),
+    os.path.join(BASE, "..", "engines", "opportunity_miner", "output",
+                 "opportunities.json"),
+)
 # The claims file has no label/reason (only input claims);
 # label/reason come from the sibling confidence_report.json by matching
 # (see load_confidence_claims).
-DEFAULT_CONFIDENCE_CLAIMS = os.path.join(
-    BASE, "..", "pipeline_output", "confidence_report_claims.json")
+DEFAULT_CONFIDENCE_CLAIMS = _resolve_path(
+    os.path.join(BASE, "confidence_report_claims.json"),
+    os.path.join(BASE, "..", "pipeline_output",
+                 "confidence_report_claims.json"),
+)
 CONFIDENCE_ORDER = ["Verified", "Partial", "Hypothesis", "Unverified"]
 NO_LABEL = "No label record"
-DEFAULT_DOMAIN_MAPPING = os.path.join(BASE, "domain_mapping.json")
+DEFAULT_DOMAIN_MAPPING = _resolve_path(
+    os.path.join(BASE, "domain_mapping.json"),
+    os.path.join(BASE, "..", "domain_mapping.json"),
+)
 NO_ORIGINAL_DOMAIN = "Not decided (no domain in the mapping record)"
 NO_MAPPING_RECORD = "No mapping record"
 
