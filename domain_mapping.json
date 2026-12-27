@@ -1,0 +1,485 @@
+{
+  "source": "../DOMAIN_MAPPING_DEC24.md",
+  "source_date": "2026-12-24",
+  "note": "Primary mapping hai — register CSV modify nahi hua, koi database import nahi hua. Flagged 5 proposed domains par decision 24 December 2026 ko ho gaya hai (Avdesh ji ne DOMAIN_DECISION_SHEET_DEC24.md ki recommendation accept ki): original 25 domains wahi, naya domain nahi; #1-10 alag Platform Capability category; baaki flagged kareeb domain mein. Flagged ka matlab ab hai: decision ho gaya, original 25 ki final confirmation 27 December 2026 ko laptop database se baaki hai (confidence Partial). Register mein change import ke samay approval se hoga.",
+  "decision": "24 December 2026 — recommendation accept (DOMAIN_DECISION_SHEET_DEC24.md)",
+  "decision_source": "../DOMAIN_DECISION_SHEET_DEC24.md",
+  "flag_meaning": "Decision ho gaya hai; original 25 domains ki final confirmation 27 December 2026 ko laptop database se baaki hai (Partial). Register change import ke samay approval se hoga.",
+  "confidence": "Partial",
+  "register_rows": 100,
+  "proposed_domains_total": 61,
+  "flagged_proposed_domains": [
+    "Assistive Technology & AI",
+    "Assistive Technology & Healthcare",
+    "Education",
+    "Occupational Health",
+    "Research & AI"
+  ],
+  "original_25_domains": [
+    "Artificial Intelligence & Machine Learning",
+    "Computer Science & Software",
+    "Electrical Engineering",
+    "Mechanical Engineering",
+    "Civil Engineering",
+    "Electronics & Semiconductor",
+    "Robotics & Automation",
+    "Space Science & Technology",
+    "Physics",
+    "Chemistry",
+    "Materials Science",
+    "Biotechnology",
+    "Medical & Healthcare",
+    "Neuroscience",
+    "Agriculture & Food Technology",
+    "Environmental Science",
+    "Energy & Renewable Technology",
+    "Nuclear Technology",
+    "Quantum Technology",
+    "Nanotechnology",
+    "Telecommunications",
+    "Transportation & Mobility",
+    "Water Technology",
+    "Industrial Manufacturing",
+    "Climate Science"
+  ],
+  "mappings": {
+    "AI, Energy & Water": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Teen hisse hain; AI primary rakha, Energy/Water secondary",
+      "problems_in_register": 1
+    },
+    "Agriculture": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 3
+    },
+    "Agriculture & Climate": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Agriculture primary; Climate Science secondary",
+      "problems_in_register": 2
+    },
+    "Agriculture & Environment": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Agriculture primary; Environmental Science secondary",
+      "problems_in_register": 1
+    },
+    "Aquaculture & Food": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Food primary; aquaculture ke liye alag domain nahi",
+      "problems_in_register": 1
+    },
+    "Assistive Technology & AI": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Artificial Intelligence & Machine Learning primary, Robotics & Automation secondary note; naya domain nahi. Original 25 ki final confirmation 27 Dec ko laptop DB se baaki (Partial); register change import ke samay approval se hoga.",
+      "problems_in_register": 2,
+      "decision_status": "Decision ho gaya (24 Dec 2026); DB confirm 27 Dec baaki — Partial",
+      "secondary_note": "Robotics & Automation secondary note"
+    },
+    "Assistive Technology & Healthcare": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Medical & Healthcare primary, Assistive Technology secondary note; naya domain nahi. Original 25 ki final confirmation 27 Dec ko laptop DB se baaki (Partial); register change import ke samay approval se hoga.",
+      "problems_in_register": 1,
+      "decision_status": "Decision ho gaya (24 Dec 2026); DB confirm 27 Dec baaki — Partial",
+      "secondary_note": "Assistive Technology secondary note"
+    },
+    "Climate": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 3
+    },
+    "Climate & Disaster Resilience": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Flood (#100) ke liye Climate Science primary; disaster resilience ke liye alag domain nahi",
+      "problems_in_register": 1
+    },
+    "Climate & Environment": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate primary; Environmental Science secondary",
+      "problems_in_register": 1
+    },
+    "Climate & HVAC": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate primary; HVAC Mechanical/Electrical secondary",
+      "problems_in_register": 1
+    },
+    "Climate & Industry": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate primary; Industrial Manufacturing secondary",
+      "problems_in_register": 1
+    },
+    "Climate & Infrastructure": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate primary; Civil Engineering secondary",
+      "problems_in_register": 1
+    },
+    "Climate & Weather": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Weather climate ke andar aata hai",
+      "problems_in_register": 1
+    },
+    "Construction & Materials": {
+      "original_domain": "Civil Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Construction Civil ke andar; Materials Science secondary",
+      "problems_in_register": 1
+    },
+    "Education": {
+      "original_domain": "Computer Science & Software",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Computer Science & Software primary (edtech), Education secondary note; naya domain nahi. Original 25 ki final confirmation 27 Dec ko laptop DB se baaki (Partial); register change import ke samay approval se hoga.",
+      "problems_in_register": 1,
+      "decision_status": "Decision ho gaya (24 Dec 2026); DB confirm 27 Dec baaki — Partial",
+      "secondary_note": "Education secondary note"
+    },
+    "Electrical & Energy": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical primary; Energy secondary",
+      "problems_in_register": 1
+    },
+    "Electrical & Industry": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical primary; Industrial Manufacturing secondary",
+      "problems_in_register": 1
+    },
+    "Energy": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 5
+    },
+    "Energy & Aviation": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary; Transportation & Mobility secondary",
+      "problems_in_register": 1
+    },
+    "Energy & Electrical": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical primary; Energy secondary",
+      "problems_in_register": 1
+    },
+    "Energy & Environment": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary; Environmental Science secondary",
+      "problems_in_register": 1
+    },
+    "Energy & Health": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary; Medical & Healthcare secondary",
+      "problems_in_register": 1
+    },
+    "Energy & Industry": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary; Industrial Manufacturing secondary",
+      "problems_in_register": 1
+    },
+    "Energy & Materials": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary hai; Materials Science secondary note ho sakta hai",
+      "problems_in_register": 5
+    },
+    "Energy & Safety": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy primary; safety ke liye 25 mein alag domain nahi",
+      "problems_in_register": 2
+    },
+    "Environment": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 2
+    },
+    "Environment & Water": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Environment primary; Water Technology secondary",
+      "problems_in_register": 2
+    },
+    "Food": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Food usi domain mein hai",
+      "problems_in_register": 1
+    },
+    "Food & Agriculture": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 1
+    },
+    "Health & Climate": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Health primary; Climate Science secondary",
+      "problems_in_register": 1
+    },
+    "Healthcare": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 9
+    },
+    "Healthcare & Biotechnology": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Healthcare primary; Biotechnology secondary",
+      "problems_in_register": 1
+    },
+    "Industry & Chemistry": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry primary; Chemistry secondary",
+      "problems_in_register": 1
+    },
+    "Industry & Climate": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry primary; Climate Science secondary",
+      "problems_in_register": 1
+    },
+    "Industry & Energy": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry primary; Energy secondary",
+      "problems_in_register": 1
+    },
+    "Industry & Water": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry primary; Water Technology secondary",
+      "problems_in_register": 1
+    },
+    "Infrastructure": {
+      "original_domain": "Civil Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Infrastructure Civil Engineering ke andar aata hai",
+      "problems_in_register": 1
+    },
+    "Materials": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 1
+    },
+    "Materials & Biotechnology": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials primary; Biotechnology secondary",
+      "problems_in_register": 1
+    },
+    "Materials & Industry": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials primary; Industrial Manufacturing secondary",
+      "problems_in_register": 2
+    },
+    "Materials & Infrastructure": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials primary; Civil Engineering secondary",
+      "problems_in_register": 1
+    },
+    "Occupational Health": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Medical & Healthcare primary, Occupational Safety secondary note; naya domain nahi. Original 25 ki final confirmation 27 Dec ko laptop DB se baaki (Partial); register change import ke samay approval se hoga.",
+      "problems_in_register": 1,
+      "decision_status": "Decision ho gaya (24 Dec 2026); DB confirm 27 Dec baaki — Partial",
+      "secondary_note": "Occupational Safety secondary note"
+    },
+    "Ocean": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Ocean ke liye alag domain nahi; Environmental Science sabse kareeb",
+      "problems_in_register": 1
+    },
+    "Ocean & Climate": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Ocean ke liye alag domain nahi; Environmental Science sabse kareeb, Climate Science secondary",
+      "problems_in_register": 1
+    },
+    "Ocean & Disaster Warning": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Disaster warning ke liye domain nahi; Environmental/Climate kareeb",
+      "problems_in_register": 1
+    },
+    "Ocean & Environment": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Dono hisse Environmental Science mein aate hain",
+      "problems_in_register": 1
+    },
+    "Quantum Technology": {
+      "original_domain": "Quantum Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Exact match",
+      "problems_in_register": 2
+    },
+    "Research & AI": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): ye #1-10 domain problems nahi, platform capabilities hain — alag Platform Capability category; domain note Artificial Intelligence & Machine Learning. Original 25 ki final confirmation 27 Dec ko laptop DB se baaki (Partial); register change import ke samay approval se hoga.",
+      "problems_in_register": 10,
+      "decision_status": "Decision ho gaya (24 Dec 2026); DB confirm 27 Dec baaki — Partial",
+      "secondary_note": "Domain note: Artificial Intelligence & Machine Learning",
+      "category": "Platform Capability"
+    },
+    "Semiconductors": {
+      "original_domain": "Electronics & Semiconductor",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 1
+    },
+    "Semiconductors & Electronics": {
+      "original_domain": "Electronics & Semiconductor",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ulta hai, domain wahi hai",
+      "problems_in_register": 1
+    },
+    "Space Science": {
+      "original_domain": "Space Science & Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 1
+    },
+    "Transport & Electrical Engineering": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "TRD (#99) ke liye Electrical Engineering primary (Avdesh ji ki field), Transportation & Mobility secondary",
+      "problems_in_register": 1
+    },
+    "Transport & Infrastructure": {
+      "original_domain": "Transportation & Mobility",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Transport primary; Civil Engineering secondary",
+      "problems_in_register": 1
+    },
+    "Water": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Naam ka seedha match",
+      "problems_in_register": 4
+    },
+    "Water & Energy": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water primary; Energy secondary",
+      "problems_in_register": 1
+    },
+    "Water & Environment": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water primary; Environmental Science secondary",
+      "problems_in_register": 1
+    },
+    "Water & Health": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water primary; Medical & Healthcare secondary",
+      "problems_in_register": 1
+    },
+    "Water & Healthcare": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water primary; Medical & Healthcare secondary",
+      "problems_in_register": 1
+    },
+    "Water & Sanitation": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Sanitation Water Technology ke saath jata hai",
+      "problems_in_register": 1
+    },
+    "Water & Urban Infrastructure": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water primary; Civil Engineering secondary",
+      "problems_in_register": 1
+    }
+  }
+}

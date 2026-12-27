@@ -1,0 +1,1010 @@
+#!/usr/bin/env python3
+"""MVP Dashboard — Unified AI Scientific Discovery Platform.
+
+Streamlit app, read-only: it reads master_evidence_register.csv and never changes it.
+6 screens: Home, Problems List, Problem Detail, Failure Memory,
+Opportunity Ranking, Confidence Claims.
+The Failure Memory screen is filled from real data: the Reproducibility engine's
+failure_memory.json (failed tests) and the pipeline_run records in test_log.jsonl
+— all read-only; nothing can be edited or deleted from here.
+The Opportunity Ranking screen reads the Opportunity Miner's opportunities.json:
+ranking, Hypothesis claim and its sources in one place,
+read-only. If the file is not found, the screen states that honestly; it does not invent data.
+Confidence Claims screen pipeline_output/confidence_report_claims.json
+reads it. The truth is that that file contains only input claims —
+the label and reason are not in it; they are in the Confidence Engine report
+(confidence_report.json, in the same folder), in its results.
+So the screen joins the label/reason from there by exact claim-text match.
+If there is no match, no label is invented; the reason is shown.
+With each problem, both the primary mapping from the original 25 domains
+(domain_mapping.json, source ../DOMAIN_MAPPING_DEC24.md) and the
+proposed domain are shown. For the 5 flagged proposed domains, the
+decision was made on 24 December 2026
+(../DOMAIN_DECISION_SHEET_DEC24.md): the original 25 stay, no new domain,
+#1-10 in a separate Platform Capability category, and Education (#23)'s
+original domain is Computer Science & Software. The flag note now means:
+the decision has been made, and final confirmation of the original 25
+from the laptop database on 27 December is still pending (Partial); the register
+will be changed at import time, with approval. If the mapping file is not found,
+only the proposed domain is shown, with the reason; no domain is
+invented.
+Design: ../DASHBOARD_DESIGN.md (Section 3 card, Section 6 never-rules).
+
+To run (on a laptop):
+    pip install -r requirements.txt
+    streamlit run app.py
+"""
+import csv
+import json
+import os
+from collections import Counter
+
+try:
+    import streamlit as st
+except ImportError:  # so syntax/data tests can run without streamlit
+    st = None
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+DEFAULT_CSV = os.path.join(BASE, "..", "master_evidence_register.csv")
+REPRO_OUTPUT = os.path.join(BASE, "..", "engines", "reproducibility", "output")
+DEFAULT_FAILURE_MEMORY = os.path.join(REPRO_OUTPUT, "failure_memory.json")
+DEFAULT_TEST_LOG = os.path.join(REPRO_OUTPUT, "test_log.jsonl")
+DEFAULT_OPPORTUNITIES = os.path.join(
+    BASE, "..", "engines", "opportunity_miner", "output", "opportunities.json")
+# The claims file has no label/reason (only input claims);
+# label/reason come from the sibling confidence_report.json by matching
+# (see load_confidence_claims).
+DEFAULT_CONFIDENCE_CLAIMS = os.path.join(
+    BASE, "..", "pipeline_output", "confidence_report_claims.json")
+CONFIDENCE_ORDER = ["Verified", "Partial", "Hypothesis", "Unverified"]
+NO_LABEL = "No label record"
+DEFAULT_DOMAIN_MAPPING = os.path.join(BASE, "domain_mapping.json")
+NO_ORIGINAL_DOMAIN = "Not decided (no domain in the mapping record)"
+NO_MAPPING_RECORD = "No mapping record"
+
+CRITERIA = [
+    ("score_scientific_evidence", "Scientific evidence"),
+    ("score_human_impact", "Human impact"),
+    ("score_existing_solution_limitations", "Limitations of existing solutions"),
+    ("score_innovation_potential", "Innovation potential"),
+    ("score_technical_feasibility", "Technical feasibility"),
+    ("score_zero_rupee_mvp_feasibility", "₹0 MVP feasibility"),
+    ("score_business_potential", "Business potential"),
+]
+
+CONFIDENCE_LABEL = {
+    "Verified": "🟢 Verified — confirmed by reliable sources",
+    "Partial": "🟡 Partial — some evidence exists, gaps remain",
+    "Hypothesis": "🔵 Hypothesis — an idea, not yet tested",
+    "Unverified": "⚪ Unverified — not yet checked",
+}
+
+# Failure Memory — a failed result will never be hidden (DASHBOARD_DESIGN.md §6).
+# This hardcoded entry is only a fallback: it is shown, with a label, when
+# failure_memory.json is not found. Real data comes from the file (load_failure_memory).
+FAILURE_ENTRIES = [
+    {
+        "problem": "Space Debris Management and Identification (#22 + #26)",
+        "hypothesis": "Dangerous derelict LEO objects can be identified from a "
+                      "congestion/RCS/persistence/derelict score.",
+        "criteria": "Enrichment ≥ 2.0×, AUC ≥ 0.65, altitude-only margin ≥ 0.05 "
+                    "(fixed in advance, locked).",
+        "result": "23 Dec 2026 dry run (real CelesTrak/SOCRATES data): enrichment "
+                  "1.65× FAIL, AUC 0.496 FAIL, margin +0.189 PASS. Overall: FAIL.",
+        "lesson": "Weights were not changed after seeing the result. A new hypothesis "
+                  "will be tested only after being pre-registered separately.",
+    },
+]
+
+
+def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
+    """Read failure_memory.json read-only.
+
+    Returns (failures, note): failures is a list, and the note honestly states
+    where the data came from. If the file is missing or corrupt, an empty list and
+    the reason — the dashboard does not invent data, and does not hide it either.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except OSError as exc:
+        return [], f"failure_memory.json not found ({exc}) — check the path."
+    except json.JSONDecodeError as exc:
+        return [], f"failure_memory.json is corrupt ({exc}) — check the file."
+    failures = payload.get("failures") or []
+    note = (f"Source: {path} (read-only) · total records "
+            f"{payload.get('total_records', '?')}, fail {len(failures)} · "
+            f"report generated {payload.get('generated_utc', 'no date record')}")
+    return failures, note
+
+
+def load_pipeline_runs(path=DEFAULT_TEST_LOG):
+    """Read only pipeline_run records from test_log.jsonl, read-only.
+
+    Returns (runs, note). A pipeline stopping is not a scientific failure,
+    so these are shown in a separate section from Failure Memory.
+    A corrupt line is not silently skipped — its count appears in the note.
+    """
+    runs, bad_lines = [], 0
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    bad_lines += 1
+                    continue
+                if record.get("record_type") == "pipeline_run":
+                    runs.append(record)
+    except OSError as exc:
+        return [], f"test_log.jsonl not found ({exc}) — check the path."
+    note = f"Source: {path} (read-only) · pipeline runs {len(runs)}"
+    if bad_lines:
+        note += f" · {bad_lines} corrupt line(s) found, checking is necessary"
+    return runs, note
+
+
+def load_opportunities(path=DEFAULT_OPPORTUNITIES):
+    """Read opportunities.json read-only.
+
+    Returns (payload, note): payload is the full dict or None. If the file is
+    missing, corrupt, or has no 'opportunities' list, None and the reason —
+    the dashboard does not invent a ranking, and shows no fallback data either.
+    """
+    try:
+        with open(path, encoding="utf-8") as fh:
+            payload = json.load(fh)
+    except OSError as exc:
+        return None, f"opportunities.json not found ({exc}) — check the path."
+    except json.JSONDecodeError as exc:
+        return None, f"opportunities.json is corrupt ({exc}) — check the file."
+    if not isinstance(payload, dict) or not isinstance(
+            payload.get("opportunities"), list):
+        return None, ("opportunities.json has no 'opportunities' list — "
+                      "check the file; no ranking was invented.")
+    note = (f"Source: {path} (read-only) · ranking generated "
+            f"{payload.get('generated_utc', 'no date record')} · "
+            f"out of {payload.get('problems_total', '?')} total problems, "
+            f"{payload.get('scored', '?')} scored, "
+            f"{payload.get('unscored_excluded', '?')} unscored excluded from the ranking")
+    return payload, note
+
+
+def _confidence_report_path(claims_path):
+    """Path of the report file alongside the claims file.
+
+    confidence_report_claims.json -> confidence_report.json
+    (the Confidence Engine creates a separate _claims.json with --out).
+    If the name does not follow this pattern, None — we do not guess a file to open.
+    """
+    if claims_path.endswith("_claims.json"):
+        return claims_path[: -len("_claims.json")] + ".json"
+    return None
+
+
+def _read_json(path):
+    """(payload, error_note) — if there is an error, payload is None and the reason is clear."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh), ""
+    except OSError as exc:
+        return None, f"file not found ({exc}) — check the path."
+    except json.JSONDecodeError as exc:
+        return None, f"file is corrupt ({exc}) — check the file."
+
+
+def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
+    """Read confidence claims read-only, with label/reason.
+
+    Returns (payload, note): payload is a normalized dict or None.
+    The truth is: confidence_report_claims.json contains only input claims
+    (claim, source fields, source_ref) — label/reason are NOT
+    in it. They are in the Confidence Engine report
+    (confidence_report.json), in its 'results', so
+    here label/reason are joined from there by exact claim-text match.
+    If the report is missing or corrupt, or a claim has no match,
+    that claim is shown without a label and the reason appears in warnings
+    — the dashboard does not apply a label itself, and does not invent one either.
+    confidence_report.json itself (the file with results) can also be given
+    from the sidebar; then label/reason come from that same file.
+    If the file is missing, corrupt, or has no 'claims'/'results' list,
+    None and the reason — never fake data.
+    """
+    payload, error = _read_json(path)
+    if payload is None:
+        return None, f"Confidence claims {error}"
+    if not isinstance(payload, dict) or not (
+            isinstance(payload.get("claims"), list)
+            or isinstance(payload.get("results"), list)):
+        return None, ("The confidence file has no 'claims' or 'results' list "
+                      "— check the file; no claims were invented.")
+
+    warnings = []
+    report = None
+    if isinstance(payload.get("results"), list):
+        # The report file itself was given: label/reason are in it.
+        raw_claims = payload["results"]
+        report = payload
+        report_path = path
+    else:
+        raw_claims = payload["claims"]
+        report_path = _confidence_report_path(path)
+        if report_path is None:
+            warnings.append(
+                "Label/reason cannot be shown: this file's name does not end "
+                "in '_claims.json', so the alongside report file was not guessed. "
+                "The claims file never contains a label — give the path of the "
+                "Confidence Engine report "
+                "(confidence_report.json).")
+        else:
+            report, error = _read_json(report_path)
+            if report is None:
+                warnings.append(
+                    f"Label/reason cannot be shown: report file "
+                    f"{report_path} {error} The claims file never contains a label, "
+                    "so it is shown without a label.")
+            elif not isinstance(report, dict) or not isinstance(
+                    report.get("results"), list):
+                warnings.append(
+                    f"Label/reason cannot be shown: report file "
+                    f"{report_path} has no 'results' list — "
+                    "check the file. Claims are shown without labels.")
+                report = None
+
+    # Join report results by claim text; if the same claim appears twice,
+    # matches are taken one by one in order, never reused.
+    results_by_claim = {}
+    if report is not None and report is not payload:
+        for result in report["results"]:
+            if isinstance(result, dict) and result.get("claim"):
+                results_by_claim.setdefault(result["claim"], []).append(result)
+
+    claims, bad_entries, unmatched = [], 0, 0
+    for entry in raw_claims:
+        if not isinstance(entry, dict) or not (
+                isinstance(entry.get("claim"), str) and entry["claim"].strip()):
+            bad_entries += 1
+            continue
+        claim = dict(entry)
+        if report is payload:
+            pass  # label/reasons are in this entry (or are not)
+        elif report is not None:
+            matches = results_by_claim.get(claim["claim"]) or []
+            if matches:
+                matched = matches.pop(0)
+                claim["label"] = matched.get("label")
+                claim["reasons"] = matched.get("reasons")
+            else:
+                unmatched += 1
+        if not isinstance(claim.get("label"), str) or not claim["label"].strip():
+            claim["label"] = None
+        reasons = claim.get("reasons")
+        if isinstance(reasons, str):
+            reasons = [reasons]
+        claim["reasons"] = [r for r in reasons if isinstance(r, str)] \
+            if isinstance(reasons, list) else []
+        if not isinstance(claim.get("source_ref"), dict):
+            claim["source_ref"] = {}
+        claims.append(claim)
+
+    if bad_entries:
+        warnings.append(f"{bad_entries} corrupt entr(ies) found (no claim text) "
+                        "— they were skipped; checking is necessary.")
+    if unmatched:
+        warnings.append(f"{unmatched} claim(s) had no exact match in the report "
+                        "— no label was applied to them. "
+                        "The report may be from a different run.")
+    counts = Counter(c["label"] or NO_LABEL for c in claims)
+    meta = report if isinstance(report, dict) else payload
+    normalized = {
+        "claims": claims,
+        "counts": counts,
+        "warnings": warnings,
+        "mode": meta.get("mode") or payload.get("mode"),
+        "checked_at_utc": meta.get("checked_at_utc"),
+        "inputs_used": meta.get("inputs_used") or payload.get("inputs_used") or [],
+        "inputs_skipped": meta.get("inputs_skipped")
+        or payload.get("inputs_skipped") or [],
+        "report_note": meta.get("note"),
+        "report_path": report_path if report is not None else None,
+    }
+    note = (f"Source: {path} (read-only) · total claims {len(claims)} · "
+            f"label/reason report: "
+            f"{normalized['report_path'] or 'not found (reason below)'} · "
+            f"report generated {normalized['checked_at_utc'] or 'no date record'}")
+    return normalized, note
+
+
+def load_rows(path=DEFAULT_CSV):
+    """Read the register CSV read-only. Return the list of rows."""
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
+    """Read domain_mapping.json read-only (primary mapping proposal).
+
+    Returns (payload, note): payload is a normalized dict or None.
+    The source is ../DOMAIN_MAPPING_DEC24.md; the register CSV was not changed
+    by this and no database import happened. If the file is missing,
+    corrupt, or has no 'mappings' dict, None and the reason —
+    the dashboard does not invent an original domain; it only shows the proposed
+    domain. A corrupt entry is not silently skipped:
+    its count appears in the note. For flagged entries, the decision
+    was made on 24 December 2026; the flag now means that
+    final confirmation of the original 25 from the laptop
+    database on 27 December is still pending (Partial).
+    """
+    payload, error = _read_json(path)
+    if payload is None:
+        return None, f"Domain mapping {error}"
+    if not isinstance(payload, dict) or not isinstance(
+            payload.get("mappings"), dict) or not payload["mappings"]:
+        return None, ("domain_mapping.json has no 'mappings' dict "
+                      "— check the file; no original domain was "
+                      "invented.")
+    original_25 = payload.get("original_25_domains")
+    original_25 = [d for d in original_25 if isinstance(d, str)] \
+        if isinstance(original_25, list) else []
+    mappings, bad_entries = {}, 0
+    for proposed, entry in payload["mappings"].items():
+        if not isinstance(proposed, str) or not proposed.strip() \
+                or not isinstance(entry, dict) \
+                or not (entry.get("original_domain") is None
+                        or (isinstance(entry.get("original_domain"), str)
+                            and entry["original_domain"].strip())) \
+                or (original_25 and entry.get("original_domain") is not None
+                    and entry["original_domain"] not in original_25):
+            bad_entries += 1
+            continue
+        mappings[proposed] = {
+            "original_domain": entry.get("original_domain"),
+            "mapping_type": entry.get("mapping_type") or "",
+            "flagged": bool(entry.get("flagged")),
+            "reason": entry.get("reason") or "",
+            "problems_in_register": entry.get("problems_in_register"),
+        }
+    if not mappings:
+        return None, ("No valid entry was found in domain_mapping.json "
+                      "— check the file; no original domain was "
+                      "invented.")
+    flagged = sorted(p for p, e in mappings.items() if e["flagged"])
+    normalized = {
+        "mappings": mappings,
+        "original_25_domains": original_25,
+        "flagged_proposed_domains": flagged,
+        "source": payload.get("source"),
+        "source_date": payload.get("source_date"),
+        "mapping_note": payload.get("note"),
+    }
+    note = (f"Domain mapping source: {path} (read-only; original report "
+            f"{normalized['source'] or 'no record'}, "
+            f"{normalized['source_date'] or 'no date record'}) · "
+            f"{len(mappings)} proposed domains → original 25 domains "
+            f"(primary mapping proposal) · flagged {len(flagged)}: "
+            f"{', '.join(flagged) if flagged else 'none'} — "
+            "the decision on these was made on 24 Dec 2026; "
+            "final confirmation of the original 25 from the laptop "
+            "database on 27 Dec is still pending (Partial)")
+    if bad_entries:
+        note += f" · {bad_entries} corrupt entr(ies) skipped; checking is necessary"
+    return normalized, note
+
+
+def domain_entry(row, domain_mapping):
+    """The mapping entry for the row's proposed_domain, or None.
+
+    domain_mapping is the payload from load_domain_mapping (or None when
+    the file was not found). The row may be a register row or an
+    opportunity dict — both contain proposed_domain.
+    """
+    if not isinstance(domain_mapping, dict):
+        return None
+    mappings = domain_mapping.get("mappings")
+    if not isinstance(mappings, dict):
+        return None
+    return mappings.get((row.get("proposed_domain") or "").strip())
+
+
+def original_domain_name(row, domain_mapping):
+    """The original domain name, or an honest placeholder.
+
+    If the mapping did not load / no record is found, NO_MAPPING_RECORD;
+    if there is an entry but it has no original domain,
+    NO_ORIGINAL_DOMAIN. A name is never invented.
+    """
+    entry = domain_entry(row, domain_mapping)
+    if entry is None:
+        return NO_MAPPING_RECORD
+    return entry.get("original_domain") or NO_ORIGINAL_DOMAIN
+
+
+def flagged_domain_note(entry):
+    """The note shown for a flagged proposed domain, or empty."""
+    if not entry or not entry.get("flagged"):
+        return ""
+    note = ("⚠ Flag: the decision on this proposed domain was made on "
+            "24 December 2026 (the original 25 domains stay, no new "
+            "domain) — final confirmation of the original 25 from the "
+            "laptop database on 27 December is still pending, so "
+            "confidence is Partial. The register will be changed at import "
+            "time, with approval.")
+    if entry.get("reason"):
+        note += f" Reason: {entry['reason']}"
+    return note
+
+
+def domain_text(row, domain_mapping):
+    """Original (25) + proposed domain in one line, honestly."""
+    proposed = (row.get("proposed_domain") or "").strip() or "no record"
+    entry = domain_entry(row, domain_mapping)
+    if entry is None:
+        return (f"Domain: {proposed} (proposed) · Original domain "
+                "(of the 25): No mapping record found — the reason "
+                "is in the domain mapping note; no domain was "
+                "invented")
+    original = entry.get("original_domain")
+    if not original:
+        return (f"Original domain (of the 25): not in the mapping record · "
+                f"Proposed domain: {proposed}")
+    return (f"Original domain (of the 25, primary mapping): "
+            f"{original} · Proposed domain: {proposed}")
+
+
+def is_reconstructed(row):
+    return "Reconstructed" in (row.get("name_status") or "")
+
+
+def total_score(row):
+    """Score as an int, or None if not scored (never 0)."""
+    raw = (row.get("total_score") or "").strip()
+    try:
+        return int(float(raw)) if raw else None
+    except ValueError:
+        return None
+
+
+def score_text(row):
+    s = total_score(row)
+    return f"{s} / 35" if s is not None else "Not scored yet"
+
+
+def name_badge(row):
+    if is_reconstructed(row):
+        return ('<span style="border:2px solid orange;color:orange;'
+                'padding:2px 8px;border-radius:8px;font-weight:bold">'
+                '⚠ Reconstructed name — original name not verified</span>')
+    if "Merged" in (row.get("name_status") or ""):
+        return f"`Merged {row.get('original_ids','')}`"
+    if "New" in (row.get("name_status") or ""):
+        return "`New — added by you`"
+    return ""
+
+
+def problem_card(row, domain_mapping=None):
+    st.markdown(f"### #{row.get('original_ids','')}  {row.get('display_name','')}")
+    badge = name_badge(row)
+    if badge:
+        st.markdown(badge, unsafe_allow_html=True)
+    st.write(
+        f"{domain_text(row, domain_mapping)}  ·  "
+        f"{CONFIDENCE_LABEL.get(row.get('confidence',''), row.get('confidence',''))}  ·  "
+        f"{row.get('register_status','')}"
+    )
+    flag_note = flagged_domain_note(domain_entry(row, domain_mapping))
+    if flag_note:
+        st.warning(flag_note)
+    st.write(f"**Total score: {score_text(row)}**")
+    for field, label in CRITERIA:
+        raw = (row.get(field) or "").strip()
+        if raw:
+            try:
+                val = int(float(raw))
+            except ValueError:
+                val = None
+        else:
+            val = None
+        if val is None:
+            st.write(f"{label}: — (Not scored yet)")
+        else:
+            st.write(f"{label}: {'█' * val}{'░' * (5 - val)} {val}/5")
+    dataset = (row.get("dataset") or "").strip()
+    st.write(f"Dataset: {dataset if dataset else 'Not yet checked (Unverified).'}")
+    sources = [s.strip() for s in (row.get("evidence_sources") or "").split(";") if s.strip()]
+    st.write(f"Sources: {len(sources)}" if sources else "Sources: none yet.")
+    st.divider()
+
+
+def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
+    st.title("Unified AI Scientific Discovery Platform")
+    st.write("Scientific problems in one place — with evidence, score, confidence and the "
+             "cheapest (₹0) test. Problem → Evidence → Gap → Hypothesis → "
+             "₹0 Test → Result (pass or fail, both recorded).")
+    scored = [r for r in rows if total_score(r) is not None]
+    ready = [r for r in rows if r.get("register_status") == "Ready for review"]
+    recon = [r for r in rows if is_reconstructed(r)]
+    cols = st.columns(4)
+    cols[0].metric("Total problems", len(rows))
+    cols[1].metric("Ready for review", len(ready))
+    cols[2].metric("Scored", len(scored))
+    cols[3].metric("Reconstructed names", len(recon))
+    st.subheader("Confidence")
+    for conf, count in sorted(Counter(r.get("confidence", "") for r in rows).items()):
+        st.write(f"{CONFIDENCE_LABEL.get(conf, conf)}: **{count}**")
+    st.subheader("Original 25 domains (primary mapping)")
+    if domain_mapping_note:
+        st.caption(domain_mapping_note)
+    if domain_mapping is None:
+        st.warning("Domain mapping did not load — no original domain "
+                   "was shown, and none was invented either. "
+                   "The proposed domain will appear in Problems List / Problem Detail "
+                   "screen.")
+    else:
+        st.caption("This is the primary mapping (DOMAIN_MAPPING_DEC24.md; "
+                   "the decision on the flagged 5 was made on 24 Dec 2026 — "
+                   "DOMAIN_DECISION_SHEET_DEC24.md); the register CSV was not "
+                   "changed. Final confirmation of the original 25 from the laptop "
+                   "database on 27 Dec is still pending (Partial) — "
+                   "a note appears for flagged problems "
+                   "in List / Detail.")
+        domain_counts = Counter(
+            original_domain_name(r, domain_mapping) for r in rows)
+        for domain, count in sorted(domain_counts.items(),
+                                    key=lambda kv: (-kv[1], kv[0])):
+            st.write(f"{domain}: **{count}**")
+    st.subheader("Top 5 problems (by score)")
+    st.caption("This dashboard will never say the highest score = the best problem. "
+               "A score is a signal; the decision is yours.")
+    for row in sorted(scored, key=lambda r: -total_score(r))[:5]:
+        st.write(f"**#{row.get('original_ids','')} {row.get('display_name','')}** — "
+                 f"{score_text(row)} · {row.get('confidence','')} · "
+                 f"{domain_text(row, domain_mapping)}")
+        flag_note = flagged_domain_note(domain_entry(row, domain_mapping))
+        if flag_note:
+            st.warning(flag_note)
+    st.info("Scores are based on evidence; check the confidence label. "
+            "There is no guarantee of any discovery or business success.")
+
+
+def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
+    st.title("Problems List")
+    if domain_mapping_note:
+        st.caption(domain_mapping_note)
+    if domain_mapping is None:
+        st.warning("Domain mapping did not load — each card will show only the "
+                   "proposed domain; no original domain was "
+                   "invented.")
+    query = st.text_input("Search (name or keyword)", "")
+    original_domains = sorted(
+        {original_domain_name(r, domain_mapping) for r in rows})
+    domains = sorted({r.get("proposed_domain", "") for r in rows if r.get("proposed_domain")})
+    confidences = sorted({r.get("confidence", "") for r in rows if r.get("confidence")})
+    statuses = sorted({r.get("register_status", "") for r in rows if r.get("register_status")})
+    name_statuses = sorted({r.get("name_status", "") for r in rows if r.get("name_status")})
+    sel_original = st.multiselect(
+        "Original domain (of the 25, primary mapping)", original_domains)
+    sel_domains = st.multiselect("Domain (proposed)", domains)
+    sel_conf = st.multiselect("Confidence", confidences)
+    sel_status = st.multiselect("Register status", statuses)
+    sel_name = st.multiselect("Name status", name_statuses)
+    sort_by = st.selectbox("Sort", ["Total score (high to low)", "Original ID", "Name (A–Z)"])
+
+    out = rows
+    if query:
+        q = query.lower()
+        out = [r for r in out if q in (r.get("display_name", "") + " " +
+                                        r.get("scope_note", "")).lower()]
+    if sel_original:
+        out = [r for r in out
+               if original_domain_name(r, domain_mapping) in sel_original]
+    if sel_domains:
+        out = [r for r in out if r.get("proposed_domain") in sel_domains]
+    if sel_conf:
+        out = [r for r in out if r.get("confidence") in sel_conf]
+    if sel_status:
+        out = [r for r in out if r.get("register_status") in sel_status]
+    if sel_name:
+        out = [r for r in out if r.get("name_status") in sel_name]
+    if sort_by.startswith("Total score"):
+        # Unscored always last — "Not scored yet", never 0.
+        out = sorted(out, key=lambda r: (total_score(r) is None, -(total_score(r) or 0)))
+    elif sort_by == "Name (A–Z)":
+        out = sorted(out, key=lambda r: r.get("display_name", ""))
+    else:
+        out = sorted(out, key=lambda r: int(r["unique_no"]) if r.get("unique_no", "").isdigit() else 9999)
+    st.write(f"Showing {len(out)} problems.")
+    for row in out:
+        problem_card(row, domain_mapping)
+
+
+def field_or_unverified(row, field):
+    val = (row.get(field) or "").strip()
+    return val if val else "Not yet checked (Unverified)."
+
+
+def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
+    st.title("Problem Detail")
+    if domain_mapping_note:
+        st.caption(domain_mapping_note)
+    labels = [f"#{r.get('original_ids','')} — {r.get('display_name','')}" for r in rows]
+    choice = st.selectbox("Choose a problem", labels)
+    row = rows[labels.index(choice)]
+    st.header(row.get("display_name", ""))
+    badge = name_badge(row)
+    if badge:
+        st.markdown(badge, unsafe_allow_html=True)
+    st.write(f"Original ID: #{row.get('original_ids','')}  ·  "
+             f"{domain_text(row, domain_mapping)}  ·  "
+             f"{CONFIDENCE_LABEL.get(row.get('confidence',''), row.get('confidence',''))}  ·  "
+             f"Total score: **{score_text(row)}**  ·  {row.get('register_status','')}")
+    entry = domain_entry(row, domain_mapping)
+    flag_note = flagged_domain_note(entry)
+    if flag_note:
+        st.warning(flag_note)
+    st.subheader("Domain mapping")
+    if entry is None:
+        st.write("No mapping record was found for this problem's proposed domain "
+                 "— no original domain was invented. "
+                 "The reason is in the domain mapping note above.")
+    else:
+        st.write(f"Proposed domain: {row.get('proposed_domain','')}")
+        st.write("Original domain (of the 25, primary mapping): "
+                 f"{entry.get('original_domain') or 'not in the mapping record'}")
+        st.write(f"Mapping type: {entry.get('mapping_type') or 'no record'}"
+                 + (" (flagged — decision made on 24 Dec 2026; "
+                      "DB confirmation pending 27 Dec, Partial)"
+                    if entry.get("flagged") else ""))
+        if entry.get("reason"):
+            st.write(f"Mapping reason: {entry['reason']}")
+        st.caption("Source: domain_mapping.json ← "
+                   "DOMAIN_MAPPING_DEC24.md (primary mapping) + "
+                   "DOMAIN_DECISION_SHEET_DEC24.md (24 Dec "
+                   "decision). The register CSV was not changed by this; "
+                   "the original 25 domains will be confirmed from the laptop database on 27 "
+                   "December 2026 (Partial).")
+    sections = [
+        ("What the problem is", "problem_description"),
+        ("Scope note", "scope_note"),
+        ("What the science says (evidence)", "scientific_evidence"),
+        ("What exists today", "existing_technology"),
+        ("Its limitations", "limitations"),
+        ("Research gap", "research_gap"),
+        ("New hypothesis (this is still a hypothesis, not proof)", "new_hypothesis"),
+        ("Dataset (with licence)", "dataset"),
+        ("Technical feasibility", "technical_feasibility"),
+        ("₹0 test", "zero_rupee_mvp_test"),
+        ("Notes / risk", "notes"),
+    ]
+    for title, field in sections:
+        st.subheader(title)
+        st.write(field_or_unverified(row, field))
+    st.subheader("Evidence sources")
+    sources = [s.strip() for s in (row.get("evidence_sources") or "").split(";") if s.strip()]
+    if sources:
+        for src in sources:
+            st.markdown(f"- {src}")
+    else:
+        st.write("Not yet checked (Unverified).")
+    st.subheader("Seven criteria")
+    for field, label in CRITERIA:
+        raw = (row.get(field) or "").strip()
+        st.write(f"{label}: {raw + '/5' if raw else '— (Not scored yet)'}")
+
+
+def _criteria_lines(record):
+    lines = []
+    for c in record.get("locked_criteria") or []:
+        mark = "PASS" if c.get("passed") else "FAIL"
+        lines.append(f"- {c.get('metric', '?')}: result {c.get('result_value')} "
+                     f"{c.get('operator', '')} {c.get('threshold')} — **{mark}**")
+    return lines
+
+
+def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
+                          test_log_path=DEFAULT_TEST_LOG):
+    st.title("Failure Memory")
+    st.write("A memory of failed tests — so the same mistake is not repeated. "
+             "A failed entry cannot be deleted or hidden. This screen "
+             "only **reads** the Reproducibility engine records.")
+    failures, note = load_failure_memory(failure_path)
+    st.caption(note)
+    if failures:
+        for entry in failures:
+            st.subheader(f"{entry.get('problem', '?')} — {entry.get('verdict', '?')}")
+            st.write(f"**Record id:** `{entry.get('id', '?')}` · "
+                     f"**Test date:** {entry.get('test_date', '?')}")
+            st.write(f"**Hypothesis:** {entry.get('hypothesis', '')}")
+            st.write("**Pass criteria (fixed in advance, locked):**")
+            for line in _criteria_lines(entry):
+                st.markdown(line)
+            st.write(f"**Actual result:** {entry.get('result_summary', '')}")
+            data_source = entry.get("data_source") or {}
+            if data_source.get("name"):
+                st.write(f"**Data source:** {data_source['name']} "
+                         f"({data_source.get('licence', 'no licence record')})")
+            for claim in entry.get("claims_not_made") or []:
+                st.write(f"**Claim not made:** {claim}")
+            if entry.get("notes"):
+                st.write(f"**Lesson / note:** {entry['notes']}")
+            st.divider()
+    else:
+        st.warning("Real failure_memory data was not found — below is only a "
+                   "fallback entry; do not treat it as a real record.")
+        for entry in FAILURE_ENTRIES:
+            st.subheader(entry["problem"] + " (fallback, file not found)")
+            st.write(f"**Hypothesis:** {entry['hypothesis']}")
+            st.write(f"**Pass criteria (fixed in advance):** {entry['criteria']}")
+            st.write(f"**Actual result:** {entry['result']}")
+            st.write(f"**Lesson:** {entry['lesson']}")
+            st.divider()
+
+    st.header("Pipeline Run Records")
+    st.write("A record of every pipeline run — COMPLETED or STOPPED_EARLY. "
+             "A pipeline stopping is not a scientific failure, so these "
+             "are separate from Failure Memory.")
+    runs, run_note = load_pipeline_runs(test_log_path)
+    st.caption(run_note)
+    if not runs:
+        st.write("There is no pipeline run record yet.")
+    for run in reversed(runs):  # newest first
+        st.subheader(f"{run.get('id', '?')} — {run.get('verdict', '?')}")
+        st.write(f"**Test date:** {run.get('test_date', '?')} · "
+                 f"**Recorded:** {run.get('recorded_utc', '?')}")
+        st.write(f"**Problem/query:** {run.get('problem', '')}")
+        st.write(f"**Outcome:** {run.get('result_summary', '')}")
+        for line in _criteria_lines(run):
+            st.markdown(line)
+        if run.get("notes"):
+            st.write(f"**Note:** {run['notes']}")
+        st.divider()
+
+
+def screen_opportunities(path=DEFAULT_OPPORTUNITIES, domain_mapping=None,
+                         domain_mapping_note="", rows=None):
+    st.title("Opportunity Ranking")
+    st.write("The Opportunity Miner's proposal — which problem to focus on first. "
+             "With each ranking, its **Hypothesis claim** "
+             "and **sources** are in one place, so no claim appears without evidence. "
+             "This screen only **reads**.")
+    payload, note = load_opportunities(path)
+    st.caption(note)
+    if domain_mapping_note:
+        st.caption(domain_mapping_note)
+    if payload is None:
+        st.warning("Ranking data was not found — the reason is written above. "
+                   "The dashboard does not invent a ranking itself.")
+        return
+    st.warning(payload.get("confidence_label",
+                           "Hypothesis — a proposal, not proof"))
+    if payload.get("business_warning"):
+        st.write(f"**Business truth:** {payload['business_warning']}")
+    if payload.get("gap_note"):
+        st.caption(payload["gap_note"])
+    weights = payload.get("weights") or {}
+    if weights:
+        st.caption("Weights (proposal): " + ", ".join(
+            f"{k} {v}" for k, v in weights.items()))
+    opportunities = sorted(payload["opportunities"],
+                           key=lambda o: o.get("rank", 9999))
+    st.write(f"Showing {len(opportunities)} opportunities.")
+    # Take the domain from the register row (joined by unique_no): the register
+    # is the truth for the proposed domain; even if opportunities.json's domain
+    # field has changed, both original + proposed are shown correctly.
+    # If no register row is found, the opp dict itself is used,
+    # and if no mapping is found, the reason is shown; nothing is invented.
+    rows_by_unique = {str(r.get("unique_no")): r for r in (rows or [])}
+    for opp in opportunities:
+        domain_row = rows_by_unique.get(str(opp.get("unique_no")), opp)
+        claim = opp.get("confidence_claim") or {}
+        source_ref = claim.get("source_ref") or {}
+        sources = source_ref.get("evidence_sources") or []
+        st.subheader(
+            f"Rank {opp.get('rank', '?')} — #{opp.get('original_ids', '')} "
+            f"{opp.get('display_name', '')}")
+        st.write(
+            f"Opportunity score: **{opp.get('opportunity_score', '?')}** · "
+            f"Register score: {opp.get('register_total_score', '?')} / 35 · "
+            f"{domain_text(domain_row, domain_mapping)} · "
+            f"Register confidence: {opp.get('register_confidence', '?')}")
+        flag_note = flagged_domain_note(
+            domain_entry(domain_row, domain_mapping))
+        if flag_note:
+            st.warning(flag_note)
+        st.write(f"**Confidence label: {opp.get('confidence_label', 'Hypothesis')}"
+                 "** — a proposal, not proof")
+        # Hypothesis claim and source in one place — no claim without evidence.
+        st.write(f"**Hypothesis claim:** {claim.get('claim', 'No claim record.')}")
+        st.write(f"**Claim source:** register row "
+                 f"`{source_ref.get('register_row', 'no record')}` · "
+                 f"independent sources: {claim.get('independent_sources', '?')} · "
+                 f"test status: {claim.get('test_status', '?')} · "
+                 f"reproduced: {claim.get('reproduced', '?')}")
+        if sources:
+            st.write("**Evidence sources:**")
+            for src in sources:
+                st.markdown(f"- {src}")
+        else:
+            st.write("**Evidence sources:** no source record exists — "
+                     "do not trust this claim.")
+        with st.expander("Why this rank? Gap, ₹0 test and review questions"):
+            for reason in opp.get("why") or []:
+                st.markdown(f"- {reason}")
+            if opp.get("research_gap_excerpt"):
+                st.write(f"**Research gap:** {opp['research_gap_excerpt']}")
+            if opp.get("zero_rupee_test_excerpt"):
+                st.write(f"**₹0 test proposal:** {opp['zero_rupee_test_excerpt']}")
+            for question in opp.get("review_questions") or []:
+                st.markdown(f"- Review question: {question}")
+        st.divider()
+
+
+def _source_ref_lines(source_ref):
+    """Turn source_ref into lines, honestly — hide nothing."""
+    lines = []
+    handled = {"evidence_sources"}
+    labels = [
+        ("engine", "Engine"),
+        ("file", "Source file"),
+        ("register_row", "Register row"),
+        ("original_ids", "Original ID"),
+        ("rank", "Rank"),
+        ("opportunity_score", "Opportunity score"),
+        ("register_confidence", "Register confidence"),
+        ("kind", "Kind"),
+        ("priority", "Priority"),
+        ("severity", "Severity"),
+        ("doi", "DOI"),
+        ("status", "Citation status"),
+        ("registry", "Registry"),
+        ("connections_file_used", "Connections file"),
+        ("gap_note", "Gap note"),
+    ]
+    for field, label in labels:
+        value = source_ref.get(field)
+        if value not in (None, ""):
+            lines.append(f"{label}: {value}")
+            handled.add(field)
+    dois = source_ref.get("dois")
+    if isinstance(dois, list) and dois:
+        lines.append("DOIs: " + ", ".join(str(d) for d in dois))
+        handled.add("dois")
+    for field, value in source_ref.items():
+        if field not in handled and value not in (None, "", [], {}):
+            lines.append(f"{field}: {value}")
+    return lines
+
+
+def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
+    st.title("Confidence Claims")
+    st.write("For every claim, the Confidence Engine label — "
+             "**Verified / Partial / Hypothesis / Unverified** — with its "
+             "**reason** and **source**, so no claim looks certain "
+             "without evidence. The label is about the state of the evidence, "
+             "not a guarantee that the claim is true. This screen only "
+             "**reads**; labels are not changed from here.")
+    payload, note = load_confidence_claims(path)
+    st.caption(note)
+    if payload is None:
+        st.warning("Confidence claims data was not found — the reason is written above. "
+                   "The dashboard does not invent claims or labels itself.")
+        return
+    for warning in payload["warnings"]:
+        st.warning(warning)
+    if payload.get("report_note"):
+        st.caption(payload["report_note"])
+    if payload["inputs_used"] or payload["inputs_skipped"]:
+        with st.expander("Which inputs were used, which were skipped"):
+            for used in payload["inputs_used"]:
+                st.markdown(f"- Used: {used}")
+            for skipped in payload["inputs_skipped"]:
+                st.markdown(f"- Skipped: {skipped}")
+
+    counts = payload["counts"]
+    cols = st.columns(4)
+    for col, label in zip(cols, CONFIDENCE_ORDER):
+        col.metric(label, counts.get(label, 0))
+    if counts.get(NO_LABEL):
+        st.warning(f"{counts[NO_LABEL]} claim(s) have no label record "
+                   "— the reason is written above; do not trust them "
+                   "without a label.")
+
+    present = [label for label in CONFIDENCE_ORDER if counts.get(label)]
+    present += sorted(label for label in counts
+                      if label not in CONFIDENCE_ORDER)
+    selected = st.multiselect("Filter by label", present,
+                               default=present)
+    claims = [c for c in payload["claims"]
+              if (c["label"] or NO_LABEL) in selected]
+    st.write(f"Showing {len(claims)} claims "
+             f"(out of {len(payload['claims'])} total).")
+    for index, claim in enumerate(claims, start=1):
+        label = claim["label"]
+        st.subheader(f"Claim {index} — "
+                     f"{CONFIDENCE_LABEL.get(label, label or NO_LABEL)}")
+        st.write(f"**Claim:** {claim['claim']}")
+        if claim["reasons"]:
+            st.write("**Reason for the label:**")
+            for reason in claim["reasons"]:
+                st.markdown(f"- {reason}")
+        else:
+            st.write("**Reason for the label:** no record — "
+                     "do not trust a label without a reason.")
+        # Source: input fields (from the claims file) + source_ref, in one place.
+        input_bits = []
+        for field, text in [
+                ("source_type", "source type"),
+                ("citation_status", "citation status"),
+                ("independent_sources", "independent sources"),
+                ("data_type", "data type"),
+                ("test_status", "test status"),
+                ("reproduced", "reproduced"),
+                ("conflicts", "conflicts")]:
+            if field in claim:
+                input_bits.append(f"{text}: {claim[field]}")
+        if input_bits:
+            st.write("**Source status:** " + " · ".join(input_bits))
+        source_lines = _source_ref_lines(claim["source_ref"])
+        sources = claim["source_ref"].get("evidence_sources")
+        if source_lines or sources:
+            st.write("**Source:**")
+            for line in source_lines:
+                st.markdown(f"- {line}")
+            if isinstance(sources, list) and sources:
+                st.write("**Evidence sources:**")
+                for src in sources:
+                    st.markdown(f"- {src}")
+        else:
+            st.write("**Source:** no source record exists — do not trust "
+                     "this claim.")
+        st.divider()
+
+
+def main():
+    if st is None:
+        raise SystemExit("Streamlit is not installed. Run: pip install -r requirements.txt")
+    st.set_page_config(page_title="Scientific Discovery Platform", layout="wide")
+    csv_path = st.sidebar.text_input("Register CSV path", DEFAULT_CSV)
+    failure_path = st.sidebar.text_input("Failure Memory JSON path",
+                                         DEFAULT_FAILURE_MEMORY)
+    test_log_path = st.sidebar.text_input("Test log JSONL path",
+                                          DEFAULT_TEST_LOG)
+    opportunities_path = st.sidebar.text_input("Opportunities JSON path",
+                                               DEFAULT_OPPORTUNITIES)
+    confidence_path = st.sidebar.text_input(
+        "Confidence claims JSON path", DEFAULT_CONFIDENCE_CLAIMS)
+    domain_mapping_path = st.sidebar.text_input(
+        "Domain mapping JSON path", DEFAULT_DOMAIN_MAPPING)
+    domain_mapping, domain_mapping_note = load_domain_mapping(
+        domain_mapping_path)
+    try:
+        rows = load_rows(csv_path)
+    except OSError as exc:
+        st.error(f"CSV not found: {exc}. Check the path — the dashboard only "
+                 "reads data, it does not invent it.")
+        return
+    screen = st.sidebar.radio(
+        "Screen",
+        ["Home", "Problems List", "Problem Detail", "Failure Memory",
+         "Opportunity Ranking", "Confidence Claims"],
+    )
+    st.sidebar.caption("Read-only dashboard — data is not changed from here.")
+    if screen == "Home":
+        screen_home(rows, domain_mapping, domain_mapping_note)
+    elif screen == "Problems List":
+        screen_list(rows, domain_mapping, domain_mapping_note)
+    elif screen == "Problem Detail":
+        screen_detail(rows, domain_mapping, domain_mapping_note)
+    elif screen == "Opportunity Ranking":
+        screen_opportunities(opportunities_path, domain_mapping,
+                             domain_mapping_note, rows)
+    elif screen == "Confidence Claims":
+        screen_confidence_claims(confidence_path)
+    else:
+        screen_failure_memory(rows, failure_path, test_log_path)
+
+
+if __name__ == "__main__":
+    main()
