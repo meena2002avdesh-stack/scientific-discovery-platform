@@ -491,7 +491,8 @@ def domain_text(row, domain_mapping):
 
 
 def is_reconstructed(row):
-    return "Reconstructed" in (row.get("name_status") or "")
+    status = row.get("name_status") or ""
+    return "Reconstructed" in status or "Adopted final name" in status
 
 
 def total_score(row):
@@ -512,7 +513,7 @@ def name_badge(row):
     if is_reconstructed(row):
         return ('<span style="border:2px solid orange;color:orange;'
                 'padding:2px 8px;border-radius:8px;font-weight:bold">'
-                '⚠ Reconstructed name — original name not verified</span>')
+                '⚠ Adopted final name — not a recovered original</span>')
     if "Merged" in (row.get("name_status") or ""):
         return f"`Merged {row.get('original_ids','')}`"
     if "New" in (row.get("name_status") or ""):
@@ -566,7 +567,7 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
     cols[0].metric("Total problems", len(rows))
     cols[1].metric("Ready for review", len(ready))
     cols[2].metric("Scored", len(scored))
-    cols[3].metric("Reconstructed names", len(recon))
+    cols[3].metric("Adopted final names", len(recon))
     st.subheader("Confidence")
     for conf, count in sorted(Counter(r.get("confidence", "") for r in rows).items()):
         st.write(f"{CONFIDENCE_LABEL.get(conf, conf)}: **{count}**")
