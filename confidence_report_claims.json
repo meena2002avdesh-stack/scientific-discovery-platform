@@ -1,0 +1,1164 @@
+{
+  "mode": "pipeline",
+  "inputs_used": [
+    "verification: pipeline_output_semiconductor_dec27/verification_report.json (2026-12-27T16:04:15.812393+00:00)",
+    "gaps: pipeline_output_semiconductor_dec27/gaps.json (2026-12-27T16:04:15.889370+00:00)",
+    "conflicts: pipeline_output_semiconductor_dec27/conflicts.json (2026-12-27T16:04:16.036929+00:00)",
+    "opportunities: /tmp/dashboard_dec28/opportunity/opportunities.json (2026-12-28T01:48:41.965846+00:00)"
+  ],
+  "inputs_skipped": [],
+  "claims": [
+    {
+      "claim": "Paper 'An Expandable Yield Prediction Framework Using Explainable Artificial Intelligence for Semiconductor Manufacturing' (DOI 10.3390/app13042660) is real and its title/year match the registry record",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "real",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "citation_verifier",
+        "file": "pipeline_output_semiconductor_dec27/verification_report.json",
+        "doi": "10.3390/app13042660",
+        "status": "Verified",
+        "registry": "Crossref"
+      }
+    },
+    {
+      "claim": "Paper 'A Gaussian Mixture Model Clustering Ensemble Regressor for Semiconductor Manufacturing Final Test Yield Prediction' (DOI 10.1109/access.2021.3055433) is real and its title/year match the registry record",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "real",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "citation_verifier",
+        "file": "pipeline_output_semiconductor_dec27/verification_report.json",
+        "doi": "10.1109/access.2021.3055433",
+        "status": "Verified",
+        "registry": "Crossref"
+      }
+    },
+    {
+      "claim": "Paper 'Yield prediction in semiconductor manufacturing using two-step machine learning' (DOI 10.1080/00207543.2025.2601804) is real and its title/year match the registry record",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "real",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "citation_verifier",
+        "file": "pipeline_output_semiconductor_dec27/verification_report.json",
+        "doi": "10.1080/00207543.2025.2601804",
+        "status": "Verified",
+        "registry": "Crossref"
+      }
+    },
+    {
+      "claim": "Research gap signal (future_work): in paper 'AI-Based Analysis of Yield Losses and Defect Detection in Semiconductor Manufacturing' (DOI 10.61173/b1x04v83) ...es current and key technologies and presents opinions and outlooks on future work. This paper explores forms and reasons for defects in wafer yield—functional defect loss and p… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "future_work",
+        "priority": "high",
+        "doi": "10.61173/b1x04v83"
+      }
+    },
+    {
+      "claim": "Research gap signal (future_work): in paper 'TriSemiNet: A Three-Stream Multimodal Deep Learning Framework for Semiconductor Manufacturing Quali…' (DOI 10.1109/atigb70203.2026.11628359) ...nant yield modality; cross-domain fusion degrades AUC-ROC, motivating future work on aligned multimodal data. SHAP analysis identifies the most influential latent dimensions, y… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "future_work",
+        "priority": "high",
+        "doi": "10.1109/atigb70203.2026.11628359"
+      }
+    },
+    {
+      "claim": "Research gap signal (future_work): in paper 'Scanning electron microscopy-based automatic defect inspection for semiconductor manufacturing: a s…' (DOI 10.1117/1.jmm.24.2.020901) ...higher processing throughput; and (iv) three promising directions for future work are suggested based on gaps in the reviewed literature that address key remaining limitations.… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "future_work",
+        "priority": "high",
+        "doi": "10.1117/1.jmm.24.2.020901"
+      }
+    },
+    {
+      "claim": "Research gap signal (future_work): in paper 'Data Quality Control in Semiconductor Manufacturing through Automated ETL Processes and Class Imbal…' (DOI 10.70393/6a69656173.333532) ...in semiconductor manufacturing and provides a practical approach for future research in industrial data management and predictive maintenance.... — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "future_work",
+        "priority": "high",
+        "doi": "10.70393/6a69656173.333532"
+      }
+    },
+    {
+      "claim": "Research gap signal (limitation): in paper 'Machine Learning-Driven Process Optimization in Semiconductor Manufacturing: A New Framework for Yi…' (DOI 10.55248/gengpi.6.0725.2579) ...ted interpretability of multivariate data the framework addresses the limitations of conventional statistical process control (SPC) systems. It proposes a multi-layered ML arch… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "limitation",
+        "priority": "high",
+        "doi": "10.55248/gengpi.6.0725.2579"
+      }
+    },
+    {
+      "claim": "Research gap signal (limitation): in paper 'A comparative analysis of defect kill rate calculation and yield prediction models in the semicondu…' (DOI none) ...pported by Infineon's data and expertise, evaluates the strengths and limitations of each method in predicting semiconductor wafer yield, using defect inspection and electrical… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "limitation",
+        "priority": "high",
+        "doi": ""
+      }
+    },
+    {
+      "claim": "Research gap signal (limitation): in paper 'Scanning electron microscopy-based automatic defect inspection for semiconductor manufacturing: a s…' (DOI 10.1117/1.jmm.24.2.020901) ...d based on gaps in the reviewed literature that address key remaining limitations.... — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "limitation",
+        "priority": "high",
+        "doi": "10.1117/1.jmm.24.2.020901"
+      }
+    },
+    {
+      "claim": "Research gap signal (limitation): in paper 'Hybrid Feature Selection for Wafer Acceptance Test Parameters in Semiconductor Manufacturing' (DOI 10.1109/access.2020.2966520) ...from accurate prediction and effective improvement. To overcome these shortcomings, a hybrid feature selection method is proposed to identify key WAT parameters influencing waf… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "limitation",
+        "priority": "high",
+        "doi": "10.1109/access.2020.2966520"
+      }
+    },
+    {
+      "claim": "Research gap signal (limitation): in paper 'Digital transformation of wafer fabrication process: a case of semiconductor manufacturing' (DOI 10.1080/00207543.2026.2744938) ...trategy to improve operational efficiency at WFP while overcoming the limitations of the traditional approach. Key research findings highlight the potential impact of leveragin… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "limitation",
+        "priority": "high",
+        "doi": "10.1080/00207543.2026.2744938"
+      }
+    },
+    {
+      "claim": "Research gap signal (data_method_gap): in paper 'Defect Prediction and Optimization in Semiconductor Manufacturing Using Explainable AutoML' (DOI 10.70393/616a6e73.333533) ...conductor manufacturing industry often faces the severe challenges of data scarcity and imbalance. While the semiconductor industry has conducted extensive research on leveragi… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "data_method_gap",
+        "priority": "medium",
+        "doi": "10.70393/616a6e73.333533"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'An Expandable Yield Prediction Framework Using Explainable Artificial Intelligence for Semiconducto…' (DOI 10.3390/app13042660) ...hundreds of processes, and various factors affect device yields. This challenge is addressed in this study by using an expandable input data-based framework to include divergen… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.3390/app13042660"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'A Gaussian Mixture Model Clustering Ensemble Regressor for Semiconductor Manufacturing Final Test Y…' (DOI 10.1109/access.2021.3055433) ...at an earlier stage for effective cost and quality control. This is a challenging goal as the input data used for prediction is at a very early manufacturing stage and the outp… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1109/access.2021.3055433"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Yield prediction in semiconductor manufacturing using two-step machine learning' (DOI 10.1080/00207543.2025.2601804) ...ufacturing using two-step machine learning. Optimising yield is a key challenge in semiconductor manufacturing. Accurate yield predictions early in the production process enabl… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "verified",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1080/00207543.2025.2601804"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Machine Learning-Driven Process Optimization in Semiconductor Manufacturing: A New Framework for Yi…' (DOI 10.55248/gengpi.6.0725.2579) ...ent in advanced semiconductor fabrication nodes. In response to these challenges, the integration of machine learning (ML) offers a transformative approach for process optimiza… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.55248/gengpi.6.0725.2579"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Explainable AutoML (xAutoML) with Adaptive Modeling for Yield Enhancement in Semiconductor Smart Ma…' (DOI 10.1109/aiac63745.2024.10899729) ...r Smart Manufacturing. Yield enhancement is recognized as an ultimate challenge to reducing production costs in semiconductor smart manufacturing (SSM), although there are intr… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1109/aiac63745.2024.10899729"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Defect Prediction and Optimization in Semiconductor Manufacturing Using Explainable AutoML' (DOI 10.70393/616a6e73.333533) ...toML. The semiconductor manufacturing industry often faces the severe challenges of data scarcity and imbalance. While the semiconductor industry has conducted extensive resear… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.70393/616a6e73.333533"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'A Hybrid Machine Learning Framework for Wafer Defect Detection and Equipment Health Prediction in S…' (DOI 10.1201/9781042044382-112) ...h yield and continuous production in semiconductor fabrication. It is difficult to identify how process deviations and equipment degradation affect each other because we can't … — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1201/9781042044382-112"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Scanning electron microscopy-based automatic defect inspection for semiconductor manufacturing: a s…' (DOI 10.1117/1.jmm.24.2.020901) ...lability and required sensitivity of inspection algorithms; (iii) key challenges for these algorithms relate to the desiderata of minimizing time-to-solution which pushes for h… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1117/1.jmm.24.2.020901"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'SEMICONDUCTOR YIELD ANALYSIS AND PREDICTION USING A STOCHASTIC LAYOUT SENSITIVITY MODEL' (DOI none) ...STOCHASTIC LAYOUT SENSITIVITY MODEL. Spot defects represent the main challenge for enhancement of semiconductor manufacturing yield. As a result, the yield of modern integrated… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": ""
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'Machine Learning for Semiconductor Manufacturing Optimization' (DOI 10.63680/ngff8642) ...y is at the core of technological innovation, yet it faces persistent challenges related to process complexity, defect control, and yield variability. This study explores the i… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.63680/ngff8642"
+      }
+    },
+    {
+      "claim": "Research gap signal (challenge): in paper 'BEOL yield predictions for SIA roadmap' (DOI 10.1109/asmc.1997.630712) ...ojected to grow from 4 M/cm² and 250 mm² to 50 M/cm² and 520 mm², the difficulty of interconnecting devices becomes much greater. Solving this wireability problem requires sign… — a confirmed gap will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 1,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "gap_finder",
+        "file": "pipeline_output_semiconductor_dec27/gaps.json",
+        "kind": "challenge",
+        "priority": "low",
+        "doi": "10.1109/asmc.1997.630712"
+      }
+    },
+    {
+      "claim": "Conflict signal (number_difference, severity medium): Different numbers found for the same measure (accuracy (no unit)): #24: 92.4 — \"...f the models where the wafer model accuracy is 92.4% , the equipment model accuracy is 98....\"; #24: 98.9 —… — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "number_difference",
+        "severity": "medium",
+        "dois": [
+          "10.1201/9781042044382-112",
+          "10.1063/5.0176333",
+          "10.1016/j.procir.2016.11.100",
+          "10.1109/asmc.2019.8791815"
+        ]
+      }
+    },
+    {
+      "claim": "Conflict signal (number_difference, severity medium): Different numbers found for the same measure (f1 (no unit)): #22: 0.063 — \"...reshold optimisation improve macro-F1 from 0.063 to 0.585. Ablation confirms the SECOM bra...\"; #44: 0.9 — \"...y… — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 2,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "number_difference",
+        "severity": "medium",
+        "dois": [
+          "10.1109/atigb70203.2026.11628359",
+          "10.1109/rcsm67767.2025.11507234"
+        ]
+      }
+    },
+    {
+      "claim": "Conflict signal (context_gap, severity medium): 4 paper(s) are in a simulation/test-bench context (#4, #11, #17, #27) and 7 paper(s) claim real-time/field/complex-scene results (#10, #11, #14, #20, #34). Lab results may not hold in real … — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 10,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "context_gap",
+        "severity": "medium",
+        "dois": [
+          "10.17148/ijireeice.2021.91217",
+          "10.55248/gengpi.6.0725.2579",
+          "10.1109/rams48127.2025.10935067",
+          "10.1109/tsm.2019.2897690",
+          "10.1109/access.2020.3034680",
+          "10.55248/gengpi.6.0725.2579",
+          "10.70393/616a6e73.333533",
+          "10.61173/b1x04v83",
+          "10.1109/robot.2006.1641849"
+        ]
+      }
+    },
+    {
+      "claim": "Conflict signal (approach_divergence, severity low): Different approaches found — electrical-signal-based: 16 paper(s) (#4, #11, #13, #18, #20); image/vision-based: 8 paper(s) (#22, #27, #29, #30, #41); machine-learning: 33 paper(s) (#… — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 10,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "approach_divergence",
+        "severity": "low",
+        "dois": [
+          "10.3390/app13042660",
+          "10.1109/access.2021.3055433",
+          "10.1080/00207543.2025.2601804",
+          "10.17148/ijireeice.2021.91217",
+          "10.1109/case58245.2025.11164094",
+          "10.55041/ijsrem40765",
+          "10.1109/access.2020.3034680",
+          "10.55248/gengpi.6.0725.2579",
+          "10.1109/aiac63745.2024.10899729",
+          "10.60087/jaigs.v3i1.191"
+        ]
+      }
+    },
+    {
+      "claim": "Conflict signal (claim_words, severity low): Claim-heavy words found — #2: ['novel']; #3: ['efficient', 'accurate']; #4: ['accurate']; #5: ['novel']; #6: ['reliable', 'accurate']; #7: ['efficient', 'accurate']; #9: ['fast'];… — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 10,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "claim_words",
+        "severity": "low",
+        "dois": [
+          "10.1109/access.2021.3055433",
+          "10.1080/00207543.2025.2601804",
+          "10.17148/ijireeice.2021.91217",
+          "10.1109/case58245.2025.11164094",
+          "10.1109/tr.2011.2161698",
+          "10.55041/ijsrem40765",
+          "10.1016/j.jmsy.2024.07.001",
+          "10.1109/access.2020.3034680",
+          "10.55248/gengpi.6.0725.2579",
+          "10.1109/aiac63745.2024.10899729"
+        ]
+      }
+    },
+    {
+      "claim": "Conflict signal (near_duplicate_titles, severity low): Titles are very similar (89% similarity). The same work may have been published in two places, or it may be the next step by the same team. — a confirmed conflict will be decided by human review",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 2,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": true,
+      "source_ref": {
+        "engine": "conflict_analyzer",
+        "file": "pipeline_output_semiconductor_dec27/conflicts.json",
+        "kind": "near_duplicate_titles",
+        "severity": "low",
+        "dois": [
+          "10.1109/tmech.2007.897275",
+          "10.1109/robot.2006.1641849"
+        ]
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 1: #43 Electronic Waste Recovery (opportunity score 0.7714, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "42",
+        "original_ids": "43",
+        "rank": 1,
+        "opportunity_score": 0.7714,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=42",
+        "evidence_sources": [
+          "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-Waste-Monitor-2024.aspx",
+          "https://ewastemonitor.info/wp-content/uploads/2024/03/GEM_2024_18-03_web_page_per_page_web.pdf",
+          "https://www.notebookcheck.net/ITU-and-UNITAR-release-Global-E-waste-Monitor-2024-report-warning-of-pending-global-e-waste-disaster.816964.0.html"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 2: #57 Affordable Air Pollution Monitoring (opportunity score 0.7586, register score 29/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 5,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "56",
+        "original_ids": "57",
+        "rank": 2,
+        "opportunity_score": 0.7586,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=56",
+        "evidence_sources": [
+          "WHO air pollution guidance https://www.who.int/tools/compendium-on-health-and-environment/air-pollution-and-health",
+          "WHO exposure page https://www.who.int/teams/environment-climate-change-and-health/air-quality-energy-and-health/health-impacts/exposure-air-pollution/worldwide-ambient-air-pollution-accounts-for-29-of-deaths",
+          "Campmier et al. 2023 DOI 10.5194/amt-16-4357-2023 https://cstep.in/wp-content/uploads/2025/07/amt-16-4357-2023.pdf",
+          "PLOS Climate 2026 DOI 10.1371/journal.pclm.0000780 https://journals.plos.org/climate/article/asset?id=10.1371/journal.pclm.0000780.PDF",
+          "OpenAQ citation/licence guide https://docs.openaq.org/about/citation"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 3: #93 Urban Water-Distribution Pipe Leakage (opportunity score 0.7407, register score 31/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "91",
+        "original_ids": "93",
+        "rank": 3,
+        "opportunity_score": 0.7407,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=91",
+        "evidence_sources": [
+          "https://WWW.mdpi.com/2076-3417/13/8/4692",
+          "https://blog.dhigroup.com/how-to-deal-with-aging-infrastructure-and-non-revenue-water/",
+          "https://www.indatlas.com/datasets/battledim/"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 4: #88 Adaptive Assistive Communication (opportunity score 0.71, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "86",
+        "original_ids": "88",
+        "rank": 4,
+        "opportunity_score": 0.71,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=86",
+        "evidence_sources": [
+          "https://pubmed.ncbi.nlm.nih.gov/39487163/",
+          "https://preview.aclanthology.org/fix-old-resolve/2025.findings-emnlp.826.pdf",
+          "https://github.com/willwade/AACDataSet"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 5: #84 Power Transformer Failure Prediction (opportunity score 0.6964, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "82",
+        "original_ids": "84",
+        "rank": 5,
+        "opportunity_score": 0.6964,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=82",
+        "evidence_sources": [
+          "https://www.mdpi.com/2076-3417/16/24/12613",
+          "https://mdpi-res.com/d_attachment/applsci/applsci-16-08818/article_deploy/applsci-16-08818-v2.pdf?version=1788839785",
+          "https://data.mendeley.com/datasets/98f4z3f8tx/2"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 6: #96 Semiconductor Manufacturing Defects and Yield Prediction (opportunity score 0.69, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 2,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "94",
+        "original_ids": "96",
+        "rank": 6,
+        "opportunity_score": 0.69,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=94",
+        "evidence_sources": [
+          "https://archive.ics.uci.edu/dataset/179/secom",
+          "https://link.springer.com/article/10.1186/s44147-026-01371-2"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 7: #42 Wastewater Treatment and Sanitation (opportunity score 0.6879, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "41",
+        "original_ids": "42",
+        "rank": 7,
+        "opportunity_score": 0.6879,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=41",
+        "evidence_sources": [
+          "https://www.unwater.org/sites/default/files/2025-12/progress_on_the_safe_treatment_of_domestic_wastewater_-_2025_briefing_note.pdf",
+          "http://www.unwater.org/publications/progress-wastewater-treatment-2024-update",
+          "https://data.who.int/indicators/i/A37BDD6"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 8: #40 Rare-Earth Element Separation and Recycling (opportunity score 0.6843, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "39",
+        "original_ids": "40",
+        "rank": 8,
+        "opportunity_score": 0.6843,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=39",
+        "evidence_sources": [
+          "https://osmondresources.com.au/minerals/article/06-the-rare-earth-gap-europe-cant-recycle/",
+          "https://www.citedrive.com/en/discovery/from-risk-assessment-to-sustainable-supply-chain-resilience-evaluating-eu-rare-earth-policy-outcomes-20112023/",
+          "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-rare-earths_ver.1.0.pdf",
+          "https://data.usgs.gov/datacatalog/data/USGS:65b7d85dd34e36a39045b50b"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 9: #33 Steel, Cement and Chemical Manufacturing Emissions (opportunity score 0.6836, register score 29/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "32",
+        "original_ids": "33",
+        "rank": 9,
+        "opportunity_score": 0.6836,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=32",
+        "evidence_sources": [
+          "https://www.iea.org/reports/energy-technology-perspectives-2020/technology-needs-for-heavy-industries",
+          "https://www.ceew.in/press-releases/indias-steel-and-cement-industries-need-inr-47-lakh-crore-for-achieving-net-zero-transition",
+          "https://zenodo.org/records/24505895"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 10: #47 Solar Photovoltaic Panel Recycling (opportunity score 0.6793, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 2,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "46",
+        "original_ids": "47",
+        "rank": 10,
+        "opportunity_score": 0.6793,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=46",
+        "evidence_sources": [
+          "https://northsolarcalc.com/blog/solar-panel-recycling-explained",
+          "https://www.reuters.com/sustainability/solar-industry-grapples-with-cutting-its-growing-waste-stream--ecmii-2026-08-11/"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 11: #77 Sepsis Early Identification (opportunity score 0.6764, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "75",
+        "original_ids": "77",
+        "rank": 11,
+        "opportunity_score": 0.6764,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=75",
+        "evidence_sources": [
+          "https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2026.1732164/full",
+          "https://pmc.ncbi.nlm.nih.gov:443/articles/PMC6964870/",
+          "https://physionet.org/content/challenge-2019/view-license/1.0.0/"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 12: #58 Industrial Waste Heat Recovery (opportunity score 0.6629, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "57",
+        "original_ids": "58",
+        "rank": 12,
+        "opportunity_score": 0.6629,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=57",
+        "evidence_sources": [
+          "https://ir.ua.edu/items/2e049eac-13f4-47d4-8e62-f415956236d3",
+          "https://econpapers.repec.org/article/gamjeners/v_3a13_3ay_3a2020_3ai_3a10_3ap_3a2560-_3ad_3a359797.htm",
+          "https://spiral.imperial.ac.uk/entities/publication/c9555b0a-617a-41be-8a23-c52a2a03857a",
+          "https://hotpower.ca/waste-heat/technology/"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 13: #67 Early Detection of Electrical Equipment Faults (opportunity score 0.6593, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "65",
+        "original_ids": "67",
+        "rank": 13,
+        "opportunity_score": 0.6593,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=65",
+        "evidence_sources": [
+          "Applied Sciences 2025 review https://www.mdpi.com/2076-3417/15/10/5465",
+          "CIGRE AI predictive maintenance https://cse.cigre.org/cse-n042/artificial-intelligence-in-predictive-maintenance-a-holistic-approach-to-electrical-equipment-monitoring.html",
+          "NASA PCoE datasets https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/",
+          "CWRU Bearing Data Center https://engineering.case.edu/bearingdatacenter"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 14: #97 Respirable Crystalline Silica Exposure (opportunity score 0.655, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "95",
+        "original_ids": "97",
+        "rank": 14,
+        "opportunity_score": 0.655,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=95",
+        "evidence_sources": [
+          "https://link.springer.com/article/10.1186/s12982-025-00872-4",
+          "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1554006/full",
+          "https://www.osha.gov/opengov/health-samples"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 15: #12 Hyperlocal Weather Forecasting Accuracy (opportunity score 0.6543, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "12",
+        "original_ids": "12",
+        "rank": 15,
+        "opportunity_score": 0.6543,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=12",
+        "evidence_sources": [
+          "Yang et al. 2025, J. Adv. Model. Earth Syst., DOI 10.1029/2025MS005207, https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025MS005207",
+          "Bonte 2026, EGUsphere preprint, DOI 10.5194/egusphere-2026-1460, https://egusphere.copernicus.org/preprints/2026/egusphere-2026-1460/egusphere-2026-1460.pdf",
+          "MAUSAM summary (secondary, Partial), https://pluvia.ai/blog/grading-the-global-ai-models-what-a-south-asian-monsoon-benchmark-reveals-about-forecasting-the-tropics",
+          "Open-Meteo licence, https://open-meteo.com/en/licence"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 16: #39 Heat Management in Advanced Semiconductor Packaging (opportunity score 0.6543, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 3,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "38",
+        "original_ids": "39",
+        "rank": 16,
+        "opportunity_score": 0.6543,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=38",
+        "evidence_sources": [
+          "https://www.mdpi.com/2673-4117/6/12/373",
+          "https://www.mdpi.com/1996-1073/19/14/3304",
+          "https://arxiv.org/html/2608.23977"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 17: #8 Connecting Research Across Scientific Fields (opportunity score 0.6529, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "8",
+        "original_ids": "8",
+        "rank": 17,
+        "opportunity_score": 0.6529,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=8",
+        "evidence_sources": [
+          "Swanson & Smalheiser complementary literatures https://www.macs.hw.ac.uk/~dwcorne/Teaching/swanson.pdf",
+          "LBD systematic review https://peerj.com/articles/cs-235/",
+          "literature-mapping tools comparison https://www.oceanofpapers.com/blog/best-literature-mapping-tools",
+          "internal engines/cross_field_connector/ (draft, cross-domain connection proposals from register)"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 18: #19 Second-Life Assessment of Used Batteries (opportunity score 0.6514, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 5,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "19",
+        "original_ids": "19",
+        "rank": 18,
+        "opportunity_score": 0.6514,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=19",
+        "evidence_sources": [
+          "https://www.nature.com/articles/s41597-025-05360-7",
+          "https://pmc.ncbi.nlm.nih.gov/articles/PMC12185753/",
+          "https://ouci.dntb.gov.ua/en/works/735qGO0l/",
+          "https://arxiv.org/pdf/2512.01294",
+          "https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 19: #89 Enzymatic Plastic Recycling and Enzyme Discovery (opportunity score 0.6514, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "87",
+        "original_ids": "89",
+        "rank": 19,
+        "opportunity_score": 0.6514,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=87",
+        "evidence_sources": [
+          "https://onlinelibrary.wiley.com/doi/full/10.1002/prot.26325",
+          "https://pubmed.ncbi.nlm.nih.gov/42894971/",
+          "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13483144/",
+          "https://link.springer.com/article/10.1038/s41467-025-61599-z"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    },
+    {
+      "claim": "Opportunity ranking proposal rank 20: #37 Ageing Infrastructure Failures (opportunity score 0.65, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+      "source_type": "public_evidence",
+      "source_present": true,
+      "citation_status": "none",
+      "independent_sources": 4,
+      "data_type": "none",
+      "test_status": "not_run",
+      "reproduced": false,
+      "conflicts": false,
+      "source_ref": {
+        "engine": "opportunity_miner",
+        "unique_no": "36",
+        "original_ids": "37",
+        "rank": 20,
+        "opportunity_score": 0.65,
+        "register_confidence": "Partial",
+        "register_row": "master_evidence_register.csv unique_no=36",
+        "evidence_sources": [
+          "https://infrastructurereportcard.org/cat-item/bridges-infrastructure/bridges-5/",
+          "https://sansad.in/getFile/loksabhaquestions/annex/1712/AU216.pdf?source=pqals",
+          "https://www.fhwa.dot.gov/bridge/nbi/ascii.cfm",
+          "https://www.fhwa.dot.gov/bridge/nbi/ascii2025.cfm"
+        ],
+        "connections_file_used": true,
+        "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+        "file": "/tmp/dashboard_dec28/opportunity/opportunities.json"
+      }
+    }
+  ]
+}

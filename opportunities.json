@@ -1,0 +1,1351 @@
+{
+  "engine": "Opportunity Miner (Capability #4, draft v0.2)",
+  "cross_field_grade_rule": "strong=1.0, medium=0.5, weak=0 (the count is shown, the score does not rise); an unknown strength goes into the weak bucket",
+  "connections_grade_counts": {
+    "strong": 9,
+    "medium": 16,
+    "weak": 0
+  },
+  "generated_utc": "2026-12-28T01:48:41.965846+00:00",
+  "confidence_label": "Hypothesis — every proposal is for review, not proof",
+  "business_warning": "Business/willingness-to-pay is verified nowhere. There is no claim that money can be earned.",
+  "weights": {
+    "total_score": 0.3,
+    "zero_rupee_mvp": 0.2,
+    "innovation": 0.15,
+    "limitations_gap": 0.1,
+    "business_signal": 0.1,
+    "cross_field": 0.15
+  },
+  "problems_total": 100,
+  "scored": 100,
+  "unscored_excluded": 0,
+  "connections_file_used": true,
+  "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register.",
+  "opportunities": [
+    {
+      "unique_no": "42",
+      "original_ids": "43",
+      "display_name": "Electronic Waste Recovery",
+      "proposed_domain": "Environment",
+      "opportunity_score": 0.7714,
+      "score_parts": {
+        "total_score": 0.771,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 1.0
+      },
+      "cross_field_counts": {
+        "strong": 3,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "27",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 27/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 3 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Collection logistics and recoverable-value estimation by category/region to make collection viable.",
+      "zero_rupee_test_excerpt": "Extract category generation/recycling/value from GEM tables, build unrecovered-value ranking, check stability across editions; pass >=10 categories clean, reproducible, assumptions documented.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 1,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 1: #43 Electronic Waste Recovery (opportunity score 0.7714, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "42",
+          "original_ids": "43",
+          "rank": 1,
+          "opportunity_score": 0.7714,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=42",
+          "evidence_sources": [
+            "https://www.itu.int/en/ITU-D/Environment/Pages/Publications/The-Global-E-Waste-Monitor-2024.aspx",
+            "https://ewastemonitor.info/wp-content/uploads/2024/03/GEM_2024_18-03_web_page_per_page_web.pdf",
+            "https://www.notebookcheck.net/ITU-and-UNITAR-release-Global-E-waste-Monitor-2024-report-warning-of-pending-global-e-waste-disaster.816964.0.html"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "56",
+      "original_ids": "57",
+      "display_name": "Affordable Air Pollution Monitoring",
+      "proposed_domain": "Environment",
+      "opportunity_score": 0.7586,
+      "score_parts": {
+        "total_score": 0.829,
+        "zero_rupee_mvp": 1.0,
+        "innovation": 0.6,
+        "limitations_gap": 0.6,
+        "business_signal": 0.6,
+        "cross_field": 0.667
+      },
+      "cross_field_counts": {
+        "strong": 2,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "29",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 29/35, ₹0 MVP 5/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 2 strong, 0 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Transferable calibration: how much collocation data, which weather/season features, and what uncertainty labels make low-cost PM2.5 data decision-useful in a new Indian locality without a permanent re",
+      "zero_rupee_test_excerpt": "Use open PM2.5 + weather data for one city; locked criteria: train/test split by time, compare raw vs humidity/season-corrected model on RMSE/R2, publish result even if correction does not help. Resea",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 2,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 2: #57 Affordable Air Pollution Monitoring (opportunity score 0.7586, register score 29/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 5,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "56",
+          "original_ids": "57",
+          "rank": 2,
+          "opportunity_score": 0.7586,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=56",
+          "evidence_sources": [
+            "WHO air pollution guidance https://www.who.int/tools/compendium-on-health-and-environment/air-pollution-and-health",
+            "WHO exposure page https://www.who.int/teams/environment-climate-change-and-health/air-quality-energy-and-health/health-impacts/exposure-air-pollution/worldwide-ambient-air-pollution-accounts-for-29-of-deaths",
+            "Campmier et al. 2023 DOI 10.5194/amt-16-4357-2023 https://cstep.in/wp-content/uploads/2025/07/amt-16-4357-2023.pdf",
+            "PLOS Climate 2026 DOI 10.1371/journal.pclm.0000780 https://journals.plos.org/climate/article/asset?id=10.1371/journal.pclm.0000780.PDF",
+            "OpenAQ citation/licence guide https://docs.openaq.org/about/citation"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "91",
+      "original_ids": "93",
+      "display_name": "Urban Water-Distribution Pipe Leakage",
+      "proposed_domain": "Water & Urban Infrastructure",
+      "opportunity_score": 0.7407,
+      "score_parts": {
+        "total_score": 0.886,
+        "zero_rupee_mvp": 1.0,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.8,
+        "cross_field": 0.167
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "31",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 31/35, ₹0 MVP 5/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 4/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Low-cost leak detection/localisation from sparse pressure/flow SCADA with explicit false-alarm cost.",
+      "zero_rupee_test_excerpt": "Train thresholds on 2018, test blind on 2019 leaks; report detection rate, delay, false alarms; pass hypothesis criteria above.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 3,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 3: #93 Urban Water-Distribution Pipe Leakage (opportunity score 0.7407, register score 31/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "91",
+          "original_ids": "93",
+          "rank": 3,
+          "opportunity_score": 0.7407,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=91",
+          "evidence_sources": [
+            "https://WWW.mdpi.com/2076-3417/13/8/4692",
+            "https://blog.dhigroup.com/how-to-deal-with-aging-infrastructure-and-non-revenue-water/",
+            "https://www.indatlas.com/datasets/battledim/"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "86",
+      "original_ids": "88",
+      "display_name": "Adaptive Assistive Communication",
+      "proposed_domain": "Assistive Technology & AI",
+      "opportunity_score": 0.71,
+      "score_parts": {
+        "total_score": 0.8,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.8,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.333
+      },
+      "cross_field_counts": {
+        "strong": 1,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "28",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 28/35, ₹0 MVP 4/5, innovation 4/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 1 strong, 0 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Offline, on-device adaptive prediction that learns one user's phrases (including Hindi/Hinglish) without sending private text to cloud, measured by keystrokes saved.",
+      "zero_rupee_test_excerpt": "Build offline predictor; simulate typing held-out self-written Hindi/Hinglish/English sentences; measure keystrokes saved and prediction accuracy vs generic baseline; pass >=20% saving. No medical cla",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 4,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 4: #88 Adaptive Assistive Communication (opportunity score 0.71, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "86",
+          "original_ids": "88",
+          "rank": 4,
+          "opportunity_score": 0.71,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=86",
+          "evidence_sources": [
+            "https://pubmed.ncbi.nlm.nih.gov/39487163/",
+            "https://preview.aclanthology.org/fix-old-resolve/2025.findings-emnlp.826.pdf",
+            "https://github.com/willwade/AACDataSet"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "82",
+      "original_ids": "84",
+      "display_name": "Power Transformer Failure Prediction",
+      "proposed_domain": "Electrical & Energy",
+      "opportunity_score": 0.6964,
+      "score_parts": {
+        "total_score": 0.771,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.6,
+        "business_signal": 0.8,
+        "cross_field": 0.5
+      },
+      "cross_field_counts": {
+        "strong": 1,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "27",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 27/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 1 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 4/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Calibrated early-warning with abstention/uncertainty and cost-aware alert thresholds, validated across fleets rather than one benchmark.",
+      "zero_rupee_test_excerpt": "If licence/registration terms allow research download: snapshot vs trend-feature model, held-out AUC/macro-F1 and calibration; pass >=0.05 AUC gain or honest negative. No operational maintenance claim",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 5,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 5: #84 Power Transformer Failure Prediction (opportunity score 0.6964, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "82",
+          "original_ids": "84",
+          "rank": 5,
+          "opportunity_score": 0.6964,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=82",
+          "evidence_sources": [
+            "https://www.mdpi.com/2076-3417/16/24/12613",
+            "https://mdpi-res.com/d_attachment/applsci/applsci-16-08818/article_deploy/applsci-16-08818-v2.pdf?version=1788839785",
+            "https://data.mendeley.com/datasets/98f4z3f8tx/2"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "94",
+      "original_ids": "96",
+      "display_name": "Semiconductor Manufacturing Defects and Yield Prediction",
+      "proposed_domain": "Semiconductors",
+      "opportunity_score": 0.69,
+      "score_parts": {
+        "total_score": 0.8,
+        "zero_rupee_mvp": 1.0,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.8,
+        "cross_field": 0.0
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "28",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 28/35, ₹0 MVP 5/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Business score 4/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Honest forward-in-time validation + drift monitoring protocol for defect screening, not random-CV inflated claims.",
+      "zero_rupee_test_excerpt": "Chronological train/validation/test split, static vs recalibrated model, AUC/recall at fixed inspection budget; pass hypothesis criterion.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 6,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 6: #96 Semiconductor Manufacturing Defects and Yield Prediction (opportunity score 0.69, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 2,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "94",
+          "original_ids": "96",
+          "rank": 6,
+          "opportunity_score": 0.69,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=94",
+          "evidence_sources": [
+            "https://archive.ics.uci.edu/dataset/179/secom",
+            "https://link.springer.com/article/10.1186/s44147-026-01371-2"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "41",
+      "original_ids": "42",
+      "display_name": "Wastewater Treatment and Sanitation",
+      "proposed_domain": "Water & Sanitation",
+      "opportunity_score": 0.6879,
+      "score_parts": {
+        "total_score": 0.743,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.4,
+        "limitations_gap": 0.8,
+        "business_signal": 0.4,
+        "cross_field": 0.833
+      },
+      "cross_field_counts": {
+        "strong": 2,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "26",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 26/35, ₹0 MVP 4/5, innovation 2/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 2 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 2/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Planning/prioritisation: where collection gap is largest and investment raises safely-treated share fastest.",
+      "zero_rupee_test_excerpt": "Download WHO 6.3.1 panel, collection-vs-treatment gap analysis and backtest; pass >=50 countries clean panel, beats baseline or honest negative result.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 7,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 7: #42 Wastewater Treatment and Sanitation (opportunity score 0.6879, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "41",
+          "original_ids": "42",
+          "rank": 7,
+          "opportunity_score": 0.6879,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=41",
+          "evidence_sources": [
+            "https://www.unwater.org/sites/default/files/2025-12/progress_on_the_safe_treatment_of_domestic_wastewater_-_2025_briefing_note.pdf",
+            "http://www.unwater.org/publications/progress-wastewater-treatment-2024-update",
+            "https://data.who.int/indicators/i/A37BDD6"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "39",
+      "original_ids": "40",
+      "display_name": "Rare-Earth Element Separation and Recycling",
+      "proposed_domain": "Materials",
+      "opportunity_score": 0.6843,
+      "score_parts": {
+        "total_score": 0.714,
+        "zero_rupee_mvp": 0.6,
+        "innovation": 0.6,
+        "limitations_gap": 1.0,
+        "business_signal": 0.6,
+        "cross_field": 0.667
+      },
+      "cross_field_counts": {
+        "strong": 2,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "25",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 25/35, ₹0 MVP 3/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 2 strong, 0 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Software-side: supply-risk and end-of-life feedstock planning. Real gap is chemistry/plant economics.",
+      "zero_rupee_test_excerpt": "Build element-wise production/import/price panel from USGS statistics, compute concentration/volatility ranking and stability; pass >=5 elements clean panel, reproducible ranking.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 8,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 8: #40 Rare-Earth Element Separation and Recycling (opportunity score 0.6843, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "39",
+          "original_ids": "40",
+          "rank": 8,
+          "opportunity_score": 0.6843,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=39",
+          "evidence_sources": [
+            "https://osmondresources.com.au/minerals/article/06-the-rare-earth-gap-europe-cant-recycle/",
+            "https://www.citedrive.com/en/discovery/from-risk-assessment-to-sustainable-supply-chain-resilience-evaluating-eu-rare-earth-policy-outcomes-20112023/",
+            "https://pubs.usgs.gov/periodicals/mcs2025/mcs2025-rare-earths_ver.1.0.pdf",
+            "https://data.usgs.gov/datacatalog/data/USGS:65b7d85dd34e36a39045b50b"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "32",
+      "original_ids": "33",
+      "display_name": "Steel, Cement and Chemical Manufacturing Emissions",
+      "proposed_domain": "Industry & Climate",
+      "opportunity_score": 0.6836,
+      "score_parts": {
+        "total_score": 0.829,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.8,
+        "cross_field": 0.167
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "29",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 29/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 4/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Transparent emissions-intensity benchmark and outlier flagging from open plant-level data, without blindly trusting self-reported numbers.",
+      "zero_rupee_test_excerpt": "India cement+steel plants, peer percentile, two-year rank correlation. Pass: >=50 plants match, rho>=0.5, top-10 list reproducible.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 9,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 9: #33 Steel, Cement and Chemical Manufacturing Emissions (opportunity score 0.6836, register score 29/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "32",
+          "original_ids": "33",
+          "rank": 9,
+          "opportunity_score": 0.6836,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=32",
+          "evidence_sources": [
+            "https://www.iea.org/reports/energy-technology-perspectives-2020/technology-needs-for-heavy-industries",
+            "https://www.ceew.in/press-releases/indias-steel-and-cement-industries-need-inr-47-lakh-crore-for-achieving-net-zero-transition",
+            "https://zenodo.org/records/24505895"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "46",
+      "original_ids": "47",
+      "display_name": "Solar Photovoltaic Panel Recycling",
+      "proposed_domain": "Energy & Materials",
+      "opportunity_score": 0.6793,
+      "score_parts": {
+        "total_score": 0.714,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.5
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 3,
+        "weak": 0
+      },
+      "register_total_score": "25",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 25/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 3 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "A transparent forecast at country/region level of when, where and how much panel waste will arise so that recycler/collection planning can happen in advance — especially in fast-growing markets such a",
+      "zero_rupee_test_excerpt": "Using OWID/IRENA capacity data, build a 2025-2040 waste forecast for India + top countries, with two lifetime scenarios. Pass: the forecast is sanity-checked against the published IRENA range, assumpt",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 10,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 10: #47 Solar Photovoltaic Panel Recycling (opportunity score 0.6793, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 2,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "46",
+          "original_ids": "47",
+          "rank": 10,
+          "opportunity_score": 0.6793,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=46",
+          "evidence_sources": [
+            "https://northsolarcalc.com/blog/solar-panel-recycling-explained",
+            "https://www.reuters.com/sustainability/solar-industry-grapples-with-cutting-its-growing-waste-stream--ecmii-2026-08-11/"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "75",
+      "original_ids": "77",
+      "display_name": "Sepsis Early Identification",
+      "proposed_domain": "Healthcare",
+      "opportunity_score": 0.6764,
+      "score_parts": {
+        "total_score": 0.771,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.4,
+        "cross_field": 0.5
+      },
+      "cross_field_counts": {
+        "strong": 1,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "27",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 27/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 1 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 2/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Leakage-free, calibration- and subgroup-aware retrospective benchmarking with explicit false-alarm burden, rather than accuracy alone.",
+      "zero_rupee_test_excerpt": "Download challenge subset if access terms allow; patient-level temporal split, vitals baseline vs simple model, AUC + calibration + alerts/patient-day; pass >=0.05 AUC gain. Output labelled research o",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 11,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 11: #77 Sepsis Early Identification (opportunity score 0.6764, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "75",
+          "original_ids": "77",
+          "rank": 11,
+          "opportunity_score": 0.6764,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=75",
+          "evidence_sources": [
+            "https://www.frontiersin.org/journals/medicine/articles/10.3389/fmed.2026.1732164/full",
+            "https://pmc.ncbi.nlm.nih.gov:443/articles/PMC6964870/",
+            "https://physionet.org/content/challenge-2019/view-license/1.0.0/"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "57",
+      "original_ids": "58",
+      "display_name": "Industrial Waste Heat Recovery",
+      "proposed_domain": "Industry & Energy",
+      "opportunity_score": 0.6629,
+      "score_parts": {
+        "total_score": 0.743,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.6,
+        "business_signal": 0.8,
+        "cross_field": 0.333
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 2,
+        "weak": 0
+      },
+      "register_total_score": "26",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 26/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 2 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 4/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Open screening calculator that ranks recovery options (direct heat vs ORC vs heat pump) from stream temperature/flow/hours and sink demand, with Carnot/efficiency bounds and price sensitivity, before ",
+      "zero_rupee_test_excerpt": "Model 3 synthetic streams (120C, 250C, 400C) with stated flow/hours; compute recoverable heat, ORC power at literature efficiency band, heat-pump option and simple payback sensitivity to energy price.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 12,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 12: #58 Industrial Waste Heat Recovery (opportunity score 0.6629, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "57",
+          "original_ids": "58",
+          "rank": 12,
+          "opportunity_score": 0.6629,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=57",
+          "evidence_sources": [
+            "https://ir.ua.edu/items/2e049eac-13f4-47d4-8e62-f415956236d3",
+            "https://econpapers.repec.org/article/gamjeners/v_3a13_3ay_3a2020_3ai_3a10_3ap_3a2560-_3ad_3a359797.htm",
+            "https://spiral.imperial.ac.uk/entities/publication/c9555b0a-617a-41be-8a23-c52a2a03857a",
+            "https://hotpower.ca/waste-heat/technology/"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "65",
+      "original_ids": "67",
+      "display_name": "Early Detection of Electrical Equipment Faults",
+      "proposed_domain": "Electrical & Industry",
+      "opportunity_score": 0.6593,
+      "score_parts": {
+        "total_score": 0.714,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.6,
+        "business_signal": 0.6,
+        "cross_field": 0.5
+      },
+      "cross_field_counts": {
+        "strong": 1,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "25",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 25/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 1 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "A false-alarm-aware, explainable anomaly-screening method that works with mostly-normal data, reports uncertainty, adapts to operating condition (load/speed/temperature), and is validated on held-out ",
+      "zero_rupee_test_excerpt": "Generate synthetic normal/fault vibration or current signals with varying load/noise in Python (or use a dataset only after licence verification), lock false-alarm criteria, compare raw vs condition-n",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 13,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 13: #67 Early Detection of Electrical Equipment Faults (opportunity score 0.6593, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "65",
+          "original_ids": "67",
+          "rank": 13,
+          "opportunity_score": 0.6593,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=65",
+          "evidence_sources": [
+            "Applied Sciences 2025 review https://www.mdpi.com/2076-3417/15/10/5465",
+            "CIGRE AI predictive maintenance https://cse.cigre.org/cse-n042/artificial-intelligence-in-predictive-maintenance-a-holistic-approach-to-electrical-equipment-monitoring.html",
+            "NASA PCoE datasets https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/",
+            "CWRU Bearing Data Center https://engineering.case.edu/bearingdatacenter"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "95",
+      "original_ids": "97",
+      "display_name": "Respirable Crystalline Silica Exposure",
+      "proposed_domain": "Occupational Health",
+      "opportunity_score": 0.655,
+      "score_parts": {
+        "total_score": 0.8,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.167
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 1,
+        "weak": 0
+      },
+      "register_total_score": "28",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 28/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 1 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Task/industry exposure-risk screening from public sampling records to prioritise where monitoring/controls audit is most needed.",
+      "zero_rupee_test_excerpt": "Download 2 recent years, filter silica, compute exceedance by industry, rank stability; pass >=500 silica samples and reproducible ranking. Screening only.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 14,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 14: #97 Respirable Crystalline Silica Exposure (opportunity score 0.655, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "95",
+          "original_ids": "97",
+          "rank": 14,
+          "opportunity_score": 0.655,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=95",
+          "evidence_sources": [
+            "https://link.springer.com/article/10.1186/s12982-025-00872-4",
+            "https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1554006/full",
+            "https://www.osha.gov/opengov/health-samples"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "12",
+      "original_ids": "12",
+      "display_name": "Hyperlocal Weather Forecasting Accuracy",
+      "proposed_domain": "Climate & Weather",
+      "opportunity_score": 0.6543,
+      "score_parts": {
+        "total_score": 0.714,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.333
+      },
+      "cross_field_counts": {
+        "strong": 1,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "25",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 25/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 1 strong, 0 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Transparent local verification: for a chosen location, measure forecast error by lead time/variable against available observations/reanalysis, show uncertainty honestly, and test simple bias correctio",
+      "zero_rupee_test_excerpt": "Fetch 60-90 days forecast-vs-archive data for one location via Open-Meteo (non-commercial, attribution), compute MAE and rain classification by lead time, test bias correction on held-out split with p",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 15,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 15: #12 Hyperlocal Weather Forecasting Accuracy (opportunity score 0.6543, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "12",
+          "original_ids": "12",
+          "rank": 15,
+          "opportunity_score": 0.6543,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=12",
+          "evidence_sources": [
+            "Yang et al. 2025, J. Adv. Model. Earth Syst., DOI 10.1029/2025MS005207, https://agupubs.onlinelibrary.wiley.com/doi/10.1029/2025MS005207",
+            "Bonte 2026, EGUsphere preprint, DOI 10.5194/egusphere-2026-1460, https://egusphere.copernicus.org/preprints/2026/egusphere-2026-1460/egusphere-2026-1460.pdf",
+            "MAUSAM summary (secondary, Partial), https://pluvia.ai/blog/grading-the-global-ai-models-what-a-south-asian-monsoon-benchmark-reveals-about-forecasting-the-tropics",
+            "Open-Meteo licence, https://open-meteo.com/en/licence"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "38",
+      "original_ids": "39",
+      "display_name": "Heat Management in Advanced Semiconductor Packaging",
+      "proposed_domain": "Semiconductors & Electronics",
+      "opportunity_score": 0.6543,
+      "score_parts": {
+        "total_score": 0.714,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.6,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.333
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 2,
+        "weak": 0
+      },
+      "register_total_score": "25",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 25/35, ₹0 MVP 4/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Cross-field proposals: 0 strong, 2 medium, 0 weak (Hypothesis, not proof; weak contributes 0 to the score)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Cheap early-stage thermal design-space exploration before expensive EDA sign-off.",
+      "zero_rupee_test_excerpt": "Install HotSpot, simulate 2-die stack in two configurations on synthetic power map, compare peak temperature; pass if reproducible and hypothesis pass/fail is clear.",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 16,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 16: #39 Heat Management in Advanced Semiconductor Packaging (opportunity score 0.6543, register score 25/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 3,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "38",
+          "original_ids": "39",
+          "rank": 16,
+          "opportunity_score": 0.6543,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=38",
+          "evidence_sources": [
+            "https://www.mdpi.com/2673-4117/6/12/373",
+            "https://www.mdpi.com/1996-1073/19/14/3304",
+            "https://arxiv.org/html/2608.23977"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "8",
+      "original_ids": "8",
+      "display_name": "Connecting Research Across Scientific Fields",
+      "proposed_domain": "Research & AI",
+      "opportunity_score": 0.6529,
+      "score_parts": {
+        "total_score": 0.743,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 1.0,
+        "limitations_gap": 0.8,
+        "business_signal": 0.4,
+        "cross_field": 0.0
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "26",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 26/35, ₹0 MVP 4/5, innovation 5/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Business score 2/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Cross-domain proposals with explicit A-B-C chain, quoted sources for each link, domain-distance noted, and a cheap falsification check — ranked by plausibility, labelled Hypothesis until tested.",
+      "zero_rupee_test_excerpt": "NOT RUN in this batch. Pre-registered test: generate 20 connector proposals + 20 random cross-domain pairs, shuffled/blinded; human rates plausible/non-obvious (yes/no each). PASS if >=40% of proposal",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 17,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 17: #8 Connecting Research Across Scientific Fields (opportunity score 0.6529, register score 26/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "8",
+          "original_ids": "8",
+          "rank": 17,
+          "opportunity_score": 0.6529,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=8",
+          "evidence_sources": [
+            "Swanson & Smalheiser complementary literatures https://www.macs.hw.ac.uk/~dwcorne/Teaching/swanson.pdf",
+            "LBD systematic review https://peerj.com/articles/cs-235/",
+            "literature-mapping tools comparison https://www.oceanofpapers.com/blog/best-literature-mapping-tools",
+            "internal engines/cross_field_connector/ (draft, cross-domain connection proposals from register)"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "19",
+      "original_ids": "19",
+      "display_name": "Second-Life Assessment of Used Batteries",
+      "proposed_domain": "Energy & Materials",
+      "opportunity_score": 0.6514,
+      "score_parts": {
+        "total_score": 0.771,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.8,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.0
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "27",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 27/35, ₹0 MVP 4/5, innovation 4/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Minimal-test grading: estimate SoH and uncertainty from a short partial charge/discharge segment plus impedance features, with an explicit abstain/refer-to-full-test band, validated across chemistries",
+      "zero_rupee_test_excerpt": "On one open dataset (licence checked first), split by cell (not by cycle), train baseline (cycle count only) vs minimal-segment features; pre-register pass MAE <=5 SoH points and better than baseline ",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 18,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 18: #19 Second-Life Assessment of Used Batteries (opportunity score 0.6514, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 5,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "19",
+          "original_ids": "19",
+          "rank": 18,
+          "opportunity_score": 0.6514,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=19",
+          "evidence_sources": [
+            "https://www.nature.com/articles/s41597-025-05360-7",
+            "https://pmc.ncbi.nlm.nih.gov/articles/PMC12185753/",
+            "https://ouci.dntb.gov.ua/en/works/735qGO0l/",
+            "https://arxiv.org/pdf/2512.01294",
+            "https://www.nasa.gov/ames/intelligent-systems/pcoe/datasets/"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "87",
+      "original_ids": "89",
+      "display_name": "Enzymatic Plastic Recycling and Enzyme Discovery",
+      "proposed_domain": "Materials & Biotechnology",
+      "opportunity_score": 0.6514,
+      "score_parts": {
+        "total_score": 0.771,
+        "zero_rupee_mvp": 0.8,
+        "innovation": 0.8,
+        "limitations_gap": 0.8,
+        "business_signal": 0.6,
+        "cross_field": 0.0
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "27",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 27/35, ₹0 MVP 4/5, innovation 4/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Transparent candidate ranking that combines sequence similarity, motifs and predicted stability, with held-out verified enzymes as ground truth.",
+      "zero_rupee_test_excerpt": "Download PAZy PET-active set via API/bulk if terms allow; hold out 20% verified enzymes, rank candidates vs decoy hydrolases, compare HMM+motif vs identity baseline recall@50; pass clear improvement o",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 19,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 19: #89 Enzymatic Plastic Recycling and Enzyme Discovery (opportunity score 0.6514, register score 27/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "87",
+          "original_ids": "89",
+          "rank": 19,
+          "opportunity_score": 0.6514,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=87",
+          "evidence_sources": [
+            "https://onlinelibrary.wiley.com/doi/full/10.1002/prot.26325",
+            "https://pubmed.ncbi.nlm.nih.gov/42894971/",
+            "https://www.ncbi.nlm.nih.gov/pmc/articles/PMC13483144/",
+            "https://link.springer.com/article/10.1038/s41467-025-61599-z"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    },
+    {
+      "unique_no": "36",
+      "original_ids": "37",
+      "display_name": "Ageing Infrastructure Failures",
+      "proposed_domain": "Infrastructure",
+      "opportunity_score": 0.65,
+      "score_parts": {
+        "total_score": 0.8,
+        "zero_rupee_mvp": 1.0,
+        "innovation": 0.6,
+        "limitations_gap": 0.6,
+        "business_signal": 0.6,
+        "cross_field": 0.0
+      },
+      "cross_field_counts": {
+        "strong": 0,
+        "medium": 0,
+        "weak": 0
+      },
+      "register_total_score": "28",
+      "confidence_label": "Hypothesis",
+      "register_confidence": "Partial",
+      "why": [
+        "Total score 28/35, ₹0 MVP 5/5, innovation 3/5",
+        "A research gap is recorded in the register (Partial confidence, review pending)",
+        "Business score 3/5 is only a signal — willingness-to-pay is unverified and no user interview has taken place"
+      ],
+      "research_gap_excerpt": "Early deterioration prediction: which currently fair structures become poor by next cycle, for inspection prioritisation research only.",
+      "zero_rupee_test_excerpt": "Join 2015 and 2020 NBI by structure number; label fair/good in 2015 becoming poor by 2020; temporal split model vs age-only baseline; pass AUC >=0.70 and >=0.05 above baseline. Output research priorit",
+      "review_questions": [
+        "Is the first user clear, and has that user ever signalled willingness to pay? (Willingness-to-pay is currently unverified.)",
+        "Is the ₹0 test dataset really free with a clear licence, or only free on paper?",
+        "What would be the cheapest ₹0 test of this proposal, and what pass/fail criteria will be fixed in advance?",
+        "Does this opportunity already exist in a product or paper? (Check with the Originality Checker.)",
+        "Is a safety/medical/compliance claim being created by mistake? Are the output limits written clearly?"
+      ],
+      "rank": 20,
+      "confidence_claim": {
+        "claim": "Opportunity ranking proposal rank 20: #37 Ageing Infrastructure Failures (opportunity score 0.65, register score 28/35) may deserve attention first — human review and the ₹0 test are still pending, and business/willingness-to-pay is unverified",
+        "source_type": "public_evidence",
+        "source_present": true,
+        "citation_status": "none",
+        "independent_sources": 4,
+        "data_type": "none",
+        "test_status": "not_run",
+        "reproduced": false,
+        "conflicts": false,
+        "source_ref": {
+          "engine": "opportunity_miner",
+          "unique_no": "36",
+          "original_ids": "37",
+          "rank": 20,
+          "opportunity_score": 0.65,
+          "register_confidence": "Partial",
+          "register_row": "master_evidence_register.csv unique_no=36",
+          "evidence_sources": [
+            "https://infrastructurereportcard.org/cat-item/bridges-infrastructure/bridges-5/",
+            "https://sansad.in/getFile/loksabhaquestions/annex/1712/AU216.pdf?source=pqals",
+            "https://www.fhwa.dot.gov/bridge/nbi/ascii.cfm",
+            "https://www.fhwa.dot.gov/bridge/nbi/ascii2025.cfm"
+          ],
+          "connections_file_used": true,
+          "gap_note": "Gap Finder signal file read: query 'Semiconductor Manufacturing Defects and Yield Prediction', 50 papers. These signals apply only to that query; they are not evidence of a gap across the whole register."
+        }
+      }
+    }
+  ]
+}

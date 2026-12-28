@@ -1,0 +1,82 @@
+{
+  "generated_utc": "2026-12-28T01:48:42.095570+00:00",
+  "total_records": 9,
+  "failure_count": 1,
+  "failures": [
+    {
+      "id": "space-debris-dryrun-2026-12-23",
+      "recorded_utc": "2026-12-23T16:11:04.243027+00:00",
+      "problem": "#22+26 Space Debris Management and Identification",
+      "hypothesis": "Congestion, RCS, persistence aur derelict features se bana score (weights 0.35/0.25/0.20/0.20, pehle se tay) derelict LEO objects ko unke <5 km conjunction rate ke hisaab se rank kar sakta hai.",
+      "test_date": "2026-12-23",
+      "data_source": {
+        "name": "CelesTrak SATCAT + SOCRATES Plus (public)",
+        "url": "https://celestrak.org",
+        "access": "Free, bina registration/API key ke download; dry run Muse ki machine par asli data se hua",
+        "licence": "Public data; operational use ka claim nahi",
+        "files": [
+          {
+            "path": "pilot_space_debris/data/satcat.csv",
+            "exists": true,
+            "size_bytes": 6835212,
+            "sha256": "23f01eab882fe61fb741ebee5eb534ce5c292bf73e2c56701c1699248dfc8cf3"
+          },
+          {
+            "path": "pilot_space_debris/data/socrates_minRange.csv",
+            "exists": true,
+            "size_bytes": 19542918,
+            "sha256": "8db8d41742e3b8c57e4b4704a02a7f92aa0427d00bb889d96a9a4de991d7d825"
+          },
+          {
+            "path": "pilot_space_debris/output/pilot_result.json",
+            "exists": true,
+            "size_bytes": 1135,
+            "sha256": "fbf710fcc6e6cf7b9541946024619df1b40ca7d76700f754c7098adb7db6b962"
+          }
+        ]
+      },
+      "code": {
+        "path": "pilot_space_debris/pilot.py",
+        "command": "python pilot.py",
+        "file": {
+          "path": "pilot_space_debris/pilot.py",
+          "exists": true,
+          "size_bytes": 18586,
+          "sha256": "ecfcaff8770c0ab3123a8b9c706a5e27a46bb570c73c5fd93c7bb009ed063cba"
+        },
+        "python_version_recorded": "3.12.3"
+      },
+      "locked_criteria": [
+        {
+          "metric": "Top-decile enrichment",
+          "operator": ">=",
+          "passed": false,
+          "result_value": 1.65,
+          "threshold": 2.0
+        },
+        {
+          "metric": "Score AUC",
+          "operator": ">=",
+          "passed": false,
+          "result_value": 0.496,
+          "threshold": 0.65
+        },
+        {
+          "metric": "AUC margin vs altitude-only",
+          "operator": ">=",
+          "passed": true,
+          "result_value": 0.189,
+          "threshold": 0.05
+        }
+      ],
+      "verdict": "FAIL",
+      "result_summary": "FAIL. 11,691 derelict LEO objects score hue, 172,681 SOCRATES conjunction rows. Enrichment 1.65x (chahiye tha 2.0x), AUC 0.496 (chahiye tha 0.65), margin +0.189 pass. Pehla score formula kamzor nikla. Weights result dekhkar nahi badle gaye. Ye dry run tha; final laptop run 27 Dec ko fresh data se hoga, criteria wahi rahenge.",
+      "claims_not_made": [
+        "Operational collision avoidance ka claim kabhi nahi",
+        "Score ko true collision probability nahi kahenge"
+      ],
+      "notes": "Failure Memory ka pehla record. Naya hypothesis ho to alag se pre-register karke test hoga."
+    }
+  ],
+  "note": "Failure Memory: failed tests will always stay here. Changing criteria after seeing the result is cheating; a new hypothesis will be pre-registered separately and then tested."
+}

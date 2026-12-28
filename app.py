@@ -23,9 +23,11 @@ decision was made on 24 December 2026
 (../DOMAIN_DECISION_SHEET_DEC24.md): the original 25 stay, no new domain,
 #1-10 in a separate Platform Capability category, and Education (#23)'s
 original domain is Computer Science & Software. The flag note now means:
-the decision has been made, and final confirmation of the original 25
-from the laptop database on 27 December is still pending (Partial); the register
-will be changed at import time, with approval. If the mapping file is not found,
+the decision has been made. The laptop database check on
+27 December 2026 confirmed 25 domain rows and the register was imported
+into evidence_register (100 rows, Ready for review 100, Partial 100).
+Mapping register rows into the problems table is still pending, so the
+mapping remains Partial. If the mapping file is not found,
 only the proposed domain is shown, with the reason; no domain is
 invented.
 Design: ../DASHBOARD_DESIGN.md (Section 3 card, Section 6 never-rules).
@@ -181,6 +183,34 @@ def load_pipeline_runs(path=DEFAULT_TEST_LOG):
     if bad_lines:
         note += f" · {bad_lines} corrupt line(s) found, checking is necessary"
     return runs, note
+
+
+def load_test_records(path=DEFAULT_TEST_LOG):
+    """Read recorded test results (PASS and FAIL) from test_log.jsonl.
+
+    Pipeline runs are excluded here because they have their own section.
+    Returns (records, note); corrupt lines are counted, never hidden.
+    """
+    records, bad_lines = [], 0
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError:
+                    bad_lines += 1
+                    continue
+                if record.get("record_type") != "pipeline_run":
+                    records.append(record)
+    except OSError as exc:
+        return [], f"test_log.jsonl not found ({exc}) — check the path."
+    note = f"Source: {path} (read-only) · recorded tests {len(records)}"
+    if bad_lines:
+        note += f" · {bad_lines} corrupt line(s) found, checking is necessary"
+    return records, note
 
 
 def load_opportunities(path=DEFAULT_OPPORTUNITIES):
@@ -372,7 +402,8 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
     its count appears in the note. For flagged entries, the decision
     was made on 24 December 2026; the flag now means that
     final confirmation of the original 25 from the laptop
-    database on 27 December is still pending (Partial).
+    database on 27 December 2026 confirmed 25 domain rows; mapping into
+    the problems table is still pending (Partial).
     """
     payload, error = _read_json(path)
     if payload is None:
@@ -423,8 +454,9 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
             f"(primary mapping proposal) · flagged {len(flagged)}: "
             f"{', '.join(flagged) if flagged else 'none'} — "
             "the decision on these was made on 24 Dec 2026; "
-            "final confirmation of the original 25 from the laptop "
-            "database on 27 Dec is still pending (Partial)")
+            "the laptop database check on 27 Dec 2026 confirmed "
+            "25 domain rows, and mapping into the problems table "
+            "is still pending (Partial)")
     if bad_entries:
         note += f" · {bad_entries} corrupt entr(ies) skipped; checking is necessary"
     return normalized, note
@@ -464,10 +496,9 @@ def flagged_domain_note(entry):
         return ""
     note = ("⚠ Flag: the decision on this proposed domain was made on "
             "24 December 2026 (the original 25 domains stay, no new "
-            "domain) — final confirmation of the original 25 from the "
-            "laptop database on 27 December is still pending, so "
-            "confidence is Partial. The register will be changed at import "
-            "time, with approval.")
+            "domain). The laptop database check on 27 December 2026 "
+            "confirmed 25 domain rows; mapping into the problems table "
+            "is still pending, so confidence is Partial.")
     if entry.get("reason"):
         note += f" Reason: {entry['reason']}"
     return note
@@ -560,6 +591,12 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
     st.write("Scientific problems in one place — with evidence, score, confidence and the "
              "cheapest (₹0) test. Problem → Evidence → Gap → Hypothesis → "
              "₹0 Test → Result (pass or fail, both recorded).")
+    st.info("How to use: open Problems List to search a problem, Problem Detail "
+            "to read its evidence and ₹0 test, Failure Memory to see recorded "
+            "PASS and FAIL tests, Opportunity Ranking for focus proposals, and "
+            "Confidence Claims to check how strong each claim is.")
+    st.caption("Status on 28 December 2026: first real-data pilot PASS recorded; "
+               "user proof is still pending and business demand is Unverified.")
     scored = [r for r in rows if total_score(r) is not None]
     ready = [r for r in rows if r.get("register_status") == "Ready for review"]
     recon = [r for r in rows if is_reconstructed(r)]
@@ -583,9 +620,9 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
         st.caption("This is the primary mapping (DOMAIN_MAPPING_DEC24.md; "
                    "the decision on the flagged 5 was made on 24 Dec 2026 — "
                    "DOMAIN_DECISION_SHEET_DEC24.md); the register CSV was not "
-                   "changed. Final confirmation of the original 25 from the laptop "
-                   "database on 27 Dec is still pending (Partial) — "
-                   "a note appears for flagged problems "
+                   "changed. The laptop database check on 27 Dec 2026 confirmed "
+                   "25 domain rows; mapping into the problems table is still "
+                   "pending (Partial) — a note appears for flagged problems "
                    "in List / Detail.")
         domain_counts = Counter(
             original_domain_name(r, domain_mapping) for r in rows)
@@ -614,7 +651,7 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
         st.warning("Domain mapping did not load — each card will show only the "
                    "proposed domain; no original domain was "
                    "invented.")
-    query = st.text_input("Search (name or keyword)", "")
+    query = st.text_input("Search (name, keyword, domain or ID)", "")
     original_domains = sorted(
         {original_domain_name(r, domain_mapping) for r in rows})
     domains = sorted({r.get("proposed_domain", "") for r in rows if r.get("proposed_domain")})
@@ -632,8 +669,11 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
     out = rows
     if query:
         q = query.lower()
-        out = [r for r in out if q in (r.get("display_name", "") + " " +
-                                        r.get("scope_note", "")).lower()]
+        search_fields = ("display_name", "scope_note", "problem_description",
+                         "proposed_domain", "new_hypothesis", "dataset",
+                         "original_ids")
+        out = [r for r in out if q in " ".join(
+            r.get(field, "") for field in search_fields).lower()]
     if sel_original:
         out = [r for r in out
                if original_domain_name(r, domain_mapping) in sel_original]
@@ -653,7 +693,13 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
     else:
         out = sorted(out, key=lambda r: int(r["unique_no"]) if r.get("unique_no", "").isdigit() else 9999)
     st.write(f"Showing {len(out)} problems.")
-    for row in out:
+    show_limit = st.selectbox(
+        "Cards to show (smaller is faster on mobile)", [10, 25, 50, 100],
+        index=1)
+    if len(out) > show_limit:
+        st.caption(f"Showing the first {show_limit} cards. Use search or "
+                   "filters, or increase the card limit, to see more.")
+    for row in out[:show_limit]:
         problem_card(row, domain_mapping)
 
 
@@ -692,16 +738,17 @@ def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
                  f"{entry.get('original_domain') or 'not in the mapping record'}")
         st.write(f"Mapping type: {entry.get('mapping_type') or 'no record'}"
                  + (" (flagged — decision made on 24 Dec 2026; "
-                      "DB confirmation pending 27 Dec, Partial)"
+                      "25 domain rows confirmed on laptop 27 Dec 2026, problems-table mapping pending, Partial)"
                     if entry.get("flagged") else ""))
         if entry.get("reason"):
             st.write(f"Mapping reason: {entry['reason']}")
         st.caption("Source: domain_mapping.json ← "
                    "DOMAIN_MAPPING_DEC24.md (primary mapping) + "
                    "DOMAIN_DECISION_SHEET_DEC24.md (24 Dec "
-                   "decision). The register CSV was not changed by this; "
-                   "the original 25 domains will be confirmed from the laptop database on 27 "
-                   "December 2026 (Partial).")
+                   "decision). The register CSV was not changed by this. "
+                   "The laptop database check on 27 December 2026 confirmed "
+                   "25 domain rows; mapping into the problems table is still "
+                   "pending (Partial).")
     sections = [
         ("What the problem is", "problem_description"),
         ("Scope note", "scope_note"),
@@ -777,6 +824,39 @@ def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
             st.write(f"**Actual result:** {entry['result']}")
             st.write(f"**Lesson:** {entry['lesson']}")
             st.divider()
+
+    st.header("Recorded Test Results")
+    st.write("Every recorded pilot test — PASS and FAIL together, with the "
+             "criteria that were locked before the run. A PASS on one dataset "
+             "is a first proof step, not proof of demand or business success.")
+    tests, test_note = load_test_records(test_log_path)
+    st.caption(test_note)
+    if not tests:
+        st.write("There is no recorded test result yet.")
+    for entry in reversed(tests):  # newest first
+        verdict = entry.get("verdict", "?")
+        icon = "✅" if verdict == "PASS" else "❌" if verdict == "FAIL" else "•"
+        st.subheader(f"{icon} {entry.get('problem', '?')} — {verdict}")
+        st.write(f"**Record id:** `{entry.get('id', '?')}` · "
+                 f"**Test date:** {entry.get('test_date', '?')}")
+        if entry.get("hypothesis"):
+            st.write(f"**Hypothesis:** {entry['hypothesis']}")
+        criteria = _criteria_lines(entry)
+        if criteria:
+            st.write("**Pass criteria (fixed in advance, locked):**")
+            for line in criteria:
+                st.markdown(line)
+        if entry.get("result_summary"):
+            st.write(f"**Actual result:** {entry['result_summary']}")
+        data_source = entry.get("data_source") or {}
+        if data_source.get("name"):
+            st.write(f"**Data source:** {data_source['name']} "
+                     f"({data_source.get('licence', 'no licence record')})")
+        for claim in entry.get("claims_not_made") or []:
+            st.write(f"**Claim not made:** {claim}")
+        if entry.get("notes"):
+            st.write(f"**Lesson / note:** {entry['notes']}")
+        st.divider()
 
     st.header("Pipeline Run Records")
     st.write("A record of every pipeline run — COMPLETED or STOPPED_EARLY. "
@@ -1003,17 +1083,21 @@ def main():
     if st is None:
         raise SystemExit("Streamlit is not installed. Run: pip install -r requirements.txt")
     st.set_page_config(page_title="Scientific Discovery Platform", layout="wide")
-    csv_path = st.sidebar.text_input("Register CSV path", DEFAULT_CSV)
-    failure_path = st.sidebar.text_input("Failure Memory JSON path",
-                                         DEFAULT_FAILURE_MEMORY)
-    test_log_path = st.sidebar.text_input("Test log JSONL path",
-                                          DEFAULT_TEST_LOG)
-    opportunities_path = st.sidebar.text_input("Opportunities JSON path",
-                                               DEFAULT_OPPORTUNITIES)
-    confidence_path = st.sidebar.text_input(
-        "Confidence claims JSON path", DEFAULT_CONFIDENCE_CLAIMS)
-    domain_mapping_path = st.sidebar.text_input(
-        "Domain mapping JSON path", DEFAULT_DOMAIN_MAPPING)
+    st.sidebar.title("Scientific Discovery Platform")
+    st.sidebar.caption("Evidence, confidence labels and recorded tests — "
+                       "read-only.")
+    with st.sidebar.expander("Data file settings (advanced)"):
+        csv_path = st.text_input("Register CSV path", DEFAULT_CSV)
+        failure_path = st.text_input("Failure Memory JSON path",
+                                     DEFAULT_FAILURE_MEMORY)
+        test_log_path = st.text_input("Test log JSONL path",
+                                      DEFAULT_TEST_LOG)
+        opportunities_path = st.text_input("Opportunities JSON path",
+                                           DEFAULT_OPPORTUNITIES)
+        confidence_path = st.text_input(
+            "Confidence claims JSON path", DEFAULT_CONFIDENCE_CLAIMS)
+        domain_mapping_path = st.text_input(
+            "Domain mapping JSON path", DEFAULT_DOMAIN_MAPPING)
     domain_mapping, domain_mapping_note = load_domain_mapping(
         domain_mapping_path)
     try:
