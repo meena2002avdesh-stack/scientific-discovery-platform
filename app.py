@@ -200,13 +200,164 @@ def display_text(value):
     return value
 
 
+# Plain-English display labels for raw technical tags. The underlying
+# records keep their original values; only what the user sees changes.
+TAG_LABELS = {
+    "future_work": "future work",
+    "data_method_gap": "data or method gap",
+    "number_difference_within_rounding_tolerance":
+        "number difference within rounding tolerance",
+    "unit_or_definition_difference": "unit or definition difference",
+    "number_difference": "number difference",
+    "context_gap": "context gap",
+    "approach_divergence": "approach divergence",
+    "claim_words": "claim-heavy words",
+    "near_duplicate_titles": "near-duplicate titles",
+    "citation_verifier": "Citation Verifier",
+    "gap_finder": "Gap Finder",
+    "conflict_analyzer": "Conflict Analyzer",
+    "cross_field_connector": "Cross-Field Connector",
+    "opportunity_miner": "Opportunity Miner",
+    "confidence_engine": "Confidence Engine",
+    "paper_finder": "Paper Finder",
+    "hypothesis_to_test": "Hypothesis-to-Test",
+    "originality_checker": "Originality Checker",
+    "scientific_evidence": "scientific evidence",
+    "human_impact": "human impact",
+    "existing_solution_limitations": "existing-solution limitations",
+    "innovation_potential": "innovation potential",
+    "technical_feasibility": "technical feasibility",
+    "zero_rupee_mvp_feasibility": "₹0 MVP feasibility",
+    "zero_rupee_mvp": "₹0 MVP feasibility",
+    "business_potential": "business potential",
+    "unique_no": "problem number",
+    "display_name": "display name",
+    "score_scientific_evidence": "scientific evidence score",
+    "score_human_impact": "human impact score",
+    "score_existing_solution_limitations":
+        "existing-solution limitations score",
+    "score_innovation_potential": "innovation potential score",
+    "score_technical_feasibility": "technical feasibility score",
+    "score_zero_rupee_mvp_feasibility": "₹0 MVP feasibility score",
+    "score_business_potential": "business potential score",
+    "stopped_here": "stopped here",
+    "not_run": "not run yet",
+}
+
+ENGINE_LABELS = {
+    "paper_finder": "Paper Finder",
+    "citation_verifier": "Citation Verifier",
+    "gap_finder": "Gap Finder",
+    "conflict_analyzer": "Conflict Analyzer",
+    "cross_field_connector": "Cross-Field Connector",
+    "opportunity_miner": "Opportunity Miner",
+    "confidence_engine": "Confidence Engine",
+    "hypothesis_to_test": "Hypothesis-to-Test",
+    "originality_checker": "Originality Checker",
+    "reproducibility": "Reproducibility",
+}
+
+STEP_LABELS = {
+    "paper_finder": "Paper Finder",
+    "citation_verifier": "Citation Verifier",
+    "gap": "Gap Finder",
+    "conflict": "Conflict Analyzer",
+    "cross_field": "Cross-Field Connector",
+    "opportunity": "Opportunity Miner",
+    "confidence": "Confidence Engine",
+    "hypothesis": "Hypothesis-to-Test",
+    "originality": "Originality Checker",
+    "reproducibility": "Failure Memory",
+}
+STEP_STATUS = {
+    "done": "completed",
+    "stopped_here": "stopped here",
+    "skipped": "skipped",
+    "failed": "failed",
+    "not_run": "not run",
+}
+
+
 def clean_display_text(value):
-    """Remove internal filesystem paths from user-visible text."""
+    """User-visible copy with no internal paths or raw technical tags.
+
+    URLs and DOIs are protected first, so a DOI such as
+    10.3390/app13042660 is shown exactly as recorded and is never
+    glued to replacement text. Ordinary word/word prose (for example
+    "Gap/Conflict signals") is not a path and is left alone. Only
+    known internal locations (engines/..., pipeline output folders,
+    absolute system paths, internal data files) become friendly
+    labels. The stored records themselves are never changed.
+    """
     if not isinstance(value, str):
         return value
-    text = re.sub(r"(?:[A-Za-z]:)?(?:/[^\s'\")]+)+", "recorded data", value)
-    text = re.sub(r"(?:[\w.-]+/)+[\w.-]+\.(?:jsonl?|csv|md|py|txt)", "recorded data", text)
+    protected = []
+
+    def protect(match):
+        protected.append(match.group(0))
+        return f"\x00{len(protected) - 1}\x00"
+
+    text = re.sub(r"https?://[^\s'\")\]]+", protect, value)
+    text = re.sub(r"\b10\.\d{4,9}/[^\s'\")\]]+", protect, text)
+    # Recorded pipeline snapshot path -> friendly sentence.
+    text = re.sub(r"Snapshot:\s*\S+",
+                  "A recorded snapshot was saved", text)
+    # Pipeline step strings: citation_verifier=done -> Citation Verifier: completed
+    text = re.sub(
+        r"\b(" + "|".join(STEP_LABELS) + r")=(" +
+        "|".join(STEP_STATUS) + r")\b",
+        lambda m: f"{STEP_LABELS[m.group(1)]}: {STEP_STATUS[m.group(2)]}",
+        text)
+    # Register references: master_evidence_register.csv unique_no=42 -> problem 42
+    text = re.sub(r"master_evidence_register\.csv\s+unique_no=(\d+)",
+                  r"problem \1", text)
+    text = re.sub(r"\bunique_no=(\d+)", r"problem \1", text)
+    text = text.replace("master_evidence_register.csv", "the problem register")
+    # Internal engine folders -> friendly engine names.
+    text = re.sub(
+        r"\bengines/([a-z_]+)(?:/[\w.-]+)*/?",
+        lambda m: ENGINE_LABELS.get(
+            m.group(1), m.group(1).replace("_", " ").title()) + " engine",
+        text)
+    # Other known internal locations and absolute system paths.
+    text = re.sub(r"\b(?:pipeline_output[\w-]*|pilot_[a-z_]+|output|data)"
+                  r"/[\w./-]+", "recorded data", text)
+    text = re.sub(r"\bdashboard/[\w.-]+\.(?:jsonl?|csv|md|py|txt)\b",
+                  "recorded data", text)
+    text = re.sub(r"(?<![\w.-])/(?:mount|tmp|home|Users|var|etc)"
+                  r"/[^\s'\")\]]+", "recorded data", text)
+    text = re.sub(r"[A-Za-z]:\\[^\s'\")\]]+", "recorded data", text)
+    # Internal note/data file names.
+    text = re.sub(r"\b[A-Z][A-Z0-9_]*\.md\b", "internal project notes", text)
+    text = re.sub(r"\b[\w.-]+\.(?:jsonl?|csv|py|txt)\b",
+                  "recorded data", text)
+    # Raw snake_case tags -> plain English (longest first).
+    for tag in sorted(TAG_LABELS, key=len, reverse=True):
+        text = re.sub(r"\b" + re.escape(tag) + r"\b", TAG_LABELS[tag], text)
+    text = text.replace("(DOI none)", "(no DOI)")
+    text = re.sub(r" {2,}", " ", text)
+    text = re.sub(r" ([,.;:])", r"\1", text)
+    text = text.replace("saved..", "saved.")
+    for i, original in enumerate(protected):
+        text = text.replace(f"\x00{i}\x00", original)
     return text
+
+
+# Keys whose values are identifiers, links or dates: shown exactly as
+# recorded, never passed through the display cleaner.
+_CLEAN_SKIP_KEYS = {"id", "doi", "dois", "url", "recorded_utc", "test_date",
+                    "generated_utc", "checked_at_utc", "source_date"}
+
+
+def clean_payload(value, key=None):
+    """Display-clean every string in a loaded copy; files stay unchanged."""
+    if isinstance(value, str):
+        return value if key in _CLEAN_SKIP_KEYS else clean_display_text(value)
+    if isinstance(value, list):
+        return [clean_payload(v, key) for v in value]
+    if isinstance(value, dict):
+        return {k: clean_payload(v, k) for k, v in value.items()}
+    return value
 
 
 def friendly_value(value):
@@ -220,15 +371,24 @@ def friendly_value(value):
     if isinstance(value, str):
         known = {
             "not_run": "Not run yet",
+            "not run yet": "Not run yet",
             "STOPPED_EARLY": "Stopped early",
             "COMPLETED": "Completed",
             "PASS": "PASS",
             "FAIL": "FAIL",
+            "high": "High",
+            "medium": "Medium",
+            "low": "Low",
         }
+        known.update({k: v for k, v in TAG_LABELS.items()
+                      if k in ENGINE_LABELS or "_" in k})
         if value in known:
-            return known[value]
-        return clean_display_text(value.replace("_", " ").strip().capitalize()
-                                  if "_" in value and " " not in value else value)
+            label = known[value]
+            return label[:1].upper() + label[1:]
+        if "_" in value and " " not in value:
+            return clean_display_text(
+                value.replace("_", " ").strip().capitalize())
+        return clean_display_text(value)
     return value
 
 
@@ -241,6 +401,27 @@ def friendly_label(field):
         "test_status": "Test status",
         "reproduced": "Reproduced",
         "conflicts": "Conflicts",
+        "unique_no": "Problem number",
+        "original_ids": "Original ID",
+        "register_row": "Register row",
+        "register_confidence": "Register confidence",
+        "opportunity_score": "Opportunity score",
+        "total_score": "Total score",
+        "zero_rupee_mvp": "₹0 MVP feasibility",
+        "innovation": "Innovation",
+        "limitations_gap": "Limitations and research gap",
+        "business_signal": "Business signal",
+        "cross_field": "Cross-field connection",
+        "engine": "Engine",
+        "kind": "Signal kind",
+        "priority": "Priority",
+        "severity": "Severity",
+        "status": "Citation status",
+        "registry": "Registry",
+        "doi": "DOI",
+        "dois": "DOIs",
+        "gap_note": "Gap note",
+        "rank": "Rank",
     }
     return labels.get(field, field.replace("_", " ").capitalize())
 
@@ -259,7 +440,7 @@ def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
         return [], "Failure Memory data was not found — no record was invented."
     except json.JSONDecodeError as exc:
         return [], "Failure Memory data could not be read — no record was invented."
-    failures = display_text(payload.get("failures") or [])
+    failures = clean_payload(display_text(payload.get("failures") or []))
     note = (f"Source: recorded Failure Memory · total records "
             f"{payload.get('total_records', '?')}, fail {len(failures)} · "
             f"report generated {payload.get('generated_utc', 'no date record')}")
@@ -286,7 +467,7 @@ def load_pipeline_runs(path=DEFAULT_TEST_LOG):
                     bad_lines += 1
                     continue
                 if record.get("record_type") == "pipeline_run":
-                    runs.append(display_text(record))
+                    runs.append(clean_payload(display_text(record)))
     except OSError as exc:
         return [], "Recorded test log was not found — no record was invented."
     note = f"Source: recorded test log · pipeline runs {len(runs)}"
@@ -314,7 +495,7 @@ def load_test_records(path=DEFAULT_TEST_LOG):
                     bad_lines += 1
                     continue
                 if record.get("record_type") != "pipeline_run":
-                    records.append(display_text(record))
+                    records.append(clean_payload(display_text(record)))
     except OSError as exc:
         return [], "Recorded test log was not found — no record was invented."
     note = f"Source: recorded test log · recorded tests {len(records)}"
@@ -341,6 +522,7 @@ def load_opportunities(path=DEFAULT_OPPORTUNITIES):
             payload.get("opportunities"), list):
         return None, ("Opportunity ranking data has no ranking list — "
                       "check the file; no ranking was invented.")
+    payload = clean_payload(payload)
     note = (f"Source: recorded opportunity ranking · ranking generated "
             f"{payload.get('generated_utc', 'no date record')} · "
             f"out of {payload.get('problems_total', '?')} total problems, "
@@ -469,6 +651,7 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         warnings.append(f"{unmatched} claim(s) had no exact match in the report "
                         "— no label was applied to them. "
                         "The report may be from a different run.")
+    claims = clean_payload(claims)
     counts = Counter(c["label"] or NO_LABEL for c in claims)
     meta = report if isinstance(report, dict) else payload
     normalized = {
@@ -477,10 +660,10 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         "warnings": warnings,
         "mode": meta.get("mode") or payload.get("mode"),
         "checked_at_utc": meta.get("checked_at_utc"),
-        "inputs_used": meta.get("inputs_used") or payload.get("inputs_used") or [],
-        "inputs_skipped": meta.get("inputs_skipped")
-        or payload.get("inputs_skipped") or [],
-        "report_note": meta.get("note"),
+        "inputs_used": clean_payload(meta.get("inputs_used") or payload.get("inputs_used") or []),
+        "inputs_skipped": clean_payload(meta.get("inputs_skipped")
+        or payload.get("inputs_skipped") or []),
+        "report_note": clean_display_text(meta.get("note")),
         "report_path": report_path if report is not None else None,
     }
     note = (f"Source: recorded confidence claims · total claims {len(claims)} · "
@@ -490,10 +673,25 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
     return normalized, note
 
 
+_ROW_KEEP_EXACT = {"unique_no", "original_ids", "display_name",
+                   "name_status", "proposed_domain", "confidence",
+                   "register_status"}
+
+
 def load_rows(path=DEFAULT_CSV):
-    """Read the register CSV read-only. Return the list of rows."""
+    """Read the register CSV read-only. Return the list of rows.
+
+    Descriptive text is display-cleaned in the loaded copy only
+    (internal paths and raw tags become friendly labels); the CSV
+    file, names, IDs, scores and confidence are unchanged.
+    """
     with open(path, newline="", encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+        rows = list(csv.DictReader(fh))
+    for row in rows:
+        for field, value in row.items():
+            if field not in _ROW_KEEP_EXACT and isinstance(value, str):
+                row[field] = clean_display_text(value)
+    return rows
 
 
 def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
@@ -536,7 +734,7 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
             "original_domain": entry.get("original_domain"),
             "mapping_type": entry.get("mapping_type") or "",
             "flagged": bool(entry.get("flagged")),
-            "reason": entry.get("reason") or "",
+            "reason": clean_display_text(entry.get("reason") or ""),
             "problems_in_register": entry.get("problems_in_register"),
         }
     if not mappings:
@@ -549,7 +747,7 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
         "flagged_proposed_domains": flagged,
         "source": payload.get("source"),
         "source_date": payload.get("source_date"),
-        "mapping_note": payload.get("note"),
+        "mapping_note": clean_display_text(payload.get("note")),
     }
     note = (f"Domain mapping source: recorded domain decision "
             f"({normalized['source_date'] or 'no date record'}) · "
@@ -1085,7 +1283,7 @@ def screen_opportunities(path=DEFAULT_OPPORTUNITIES, domain_mapping=None,
         # Hypothesis claim and source in one place — no claim without evidence.
         st.write(f"**Hypothesis claim:** {claim.get('claim', 'No claim record.')}")
         st.write(f"**Claim source:** register row "
-                 f"{str(source_ref.get('register_row', 'no record')).replace('master_evidence_register.csv ', 'problem ')} · "
+                 f"{clean_display_text(str(source_ref.get('register_row', 'no record')))} · "
                  f"Independent sources: {claim.get('independent_sources', 'no record')} · "
                  f"Test status: {friendly_value(claim.get('test_status'))} · "
                  f"Reproduced: {friendly_value(claim.get('reproduced'))}")
@@ -1115,6 +1313,7 @@ def _source_ref_lines(source_ref):
     labels = [
         ("engine", "Engine"),
         ("register_row", "Register row"),
+        ("unique_no", "Problem number"),
         ("original_ids", "Original ID"),
         ("rank", "Rank"),
         ("opportunity_score", "Opportunity score"),
@@ -1130,7 +1329,7 @@ def _source_ref_lines(source_ref):
     for field, label in labels:
         value = source_ref.get(field)
         if value not in (None, ""):
-            shown = str(value).replace("master_evidence_register.csv ", "problem ") if field == "register_row" else friendly_value(value)
+            shown = clean_display_text(str(value)) if field == "register_row" else friendly_value(value)
             lines.append(f"{label}: {shown}")
             handled.add(field)
     dois = source_ref.get("dois")
