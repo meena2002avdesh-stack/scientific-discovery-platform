@@ -1,7 +1,7 @@
 {
-  "generated_utc": "2026-12-28T01:48:42.095570+00:00",
-  "total_records": 9,
-  "failure_count": 1,
+  "generated_utc": "2026-12-28T09:42:15.467231+00:00",
+  "total_records": 11,
+  "failure_count": 2,
   "failures": [
     {
       "id": "space-debris-dryrun-2026-12-23",
@@ -76,6 +76,234 @@
         "Score ko true collision probability nahi kahenge"
       ],
       "notes": "Failure Memory ka pehla record. Naya hypothesis ho to alag se pre-register karke test hoga."
+    },
+    {
+      "id": "semiconductor-secom-502525-2026-12-28",
+      "record_type": "test",
+      "recorded_utc": "2026-12-28T09:36:23.506569+00:00",
+      "problem": "Semiconductor Manufacturing Defects and Yield Prediction (original #96)",
+      "hypothesis": "On UCI SECOM, a model retrained with the validation period included beats the static model by AUC margin >= +0.05 with recalibrated AUC >= 0.60, under a 50/25/25 chronological split.",
+      "test_date": "2026-12-28",
+      "data_source": {
+        "name": "UCI SECOM (McCann & Johnston, 2008)",
+        "url": "https://archive.ics.uci.edu/dataset/179/secom",
+        "access": "Public download, no login; cached in pilot_semiconductor/data/",
+        "licence": "CC BY 4.0. Attribution: McCann, M. & Johnston, A. (2008). SECOM [Dataset]. UCI Machine Learning Repository. DOI: 10.24432/C54305.",
+        "version": "UCI SECOM DOI 10.24432/C54305; secom.zip SHA-256 eea568baf3c2229096d7d294cf0b096b5502bd96d92c0b80a65b84714059be8e",
+        "sha256": {
+          "secom.data": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c",
+          "secom_labels.data": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03",
+          "secom.names": "6d91b0b46cdee03064ee3e3112f937c1b3f7fcd9933575794ec07974e6f1ea59"
+        },
+        "files": [
+          {
+            "path": "pilot_semiconductor/data/secom.data",
+            "exists": true,
+            "size_bytes": 5389983,
+            "sha256": "20f0e7ee434f7dcbae0eea9ffff009a2b57f42d6b0dc9a5bd4f00782c0a3374c"
+          },
+          {
+            "path": "pilot_semiconductor/data/secom_labels.data",
+            "exists": true,
+            "size_bytes": 40638,
+            "sha256": "126884cf453705c9e61a903fe906f0665a3b45ce3639e621edc5c93c89627e03"
+          },
+          {
+            "path": "pilot_semiconductor/data/secom.names",
+            "exists": true,
+            "size_bytes": 4223,
+            "sha256": "6d91b0b46cdee03064ee3e3112f937c1b3f7fcd9933575794ec07974e6f1ea59"
+          }
+        ]
+      },
+      "code": {
+        "path": "pilot_semiconductor/pilot.py",
+        "command": "/usr/bin/python3 pilot_semiconductor/pilot.py --split 50,25,25 --result-json flagship_demo_dec28/result.json",
+        "file": {
+          "path": "pilot_semiconductor/pilot.py",
+          "exists": true,
+          "size_bytes": 11847,
+          "sha256": "c1b848d292c2e1048d5bfa5b51ab2c6bf36e885d0242f6e1af05122905d81120"
+        },
+        "python_version_recorded": "3.12.3"
+      },
+      "locked_criteria": [
+        {
+          "metric": "AUC margin (recalibrated - static)",
+          "operator": ">=",
+          "threshold": 0.05,
+          "result_value": 0.014,
+          "passed": false
+        },
+        {
+          "metric": "Recalibrated model AUC",
+          "operator": ">=",
+          "threshold": 0.6,
+          "result_value": 0.4788,
+          "passed": false
+        }
+      ],
+      "verdict": "FAIL",
+      "inconclusive_reason": "",
+      "result_summary": "FAIL by locked criteria. Result values: AUC margin (recalibrated - static) = 0.014 (required >= 0.05); Recalibrated model AUC = 0.4788 (required >= 0.6). Experiment result: {\"mode\": \"secom-real\", \"rows\": 1567, \"fails\": 104, \"split\": {\"train\": 783, \"validation\": 392, \"test\": 392, \"test_fails\": 24, \"percentages\": [50.0, 25.0, 25.0], \"train_fails\": 67, \"validation_fails\": 13}, \"static_auc\": 0.4648, \"recalibrated_auc\": 0.4788, \"margin\": 0.014, \"criteria\": {\"min_margin\": 0.05, \"min_recal_auc\": 0.6}, \"verdict\": \"FAIL\", \"selected_features\": [0, 21, 22, 26, 28, 33, 59, 64, 65, 78, 79, 103, 114, 122, 125, 129, 159, 160, 163, 164, 165, 166, 247, 249, 294, 295, 298, 299, 300, 337, 348, 387, 430, 431, 434, 435, 436, 437, 510, 519], \"dataset\": \"UCI SECOM, McCann & Johnston 2008, CC BY 4.0, DOI 10.24432/C54305\"}",
+      "claims_not_made": [
+        "PASS would mean locked criteria met on this split only, not hypothesis true in general",
+        "No fab-ready quality-control claim",
+        "No sensor root-cause claim (sensors are anonymised)",
+        "No modern-fab transfer claim",
+        "No business or willingness-to-pay claim",
+        "Citation verification checks existence/metadata, not that a paper supports the claim",
+        "Originality scores are word matching in a small corpus, not proof of originality"
+      ],
+      "notes": "Run by experiment_runner.py from locked plan fingerprint 16c15ccd5500297c934116c908537fe48f03e6169a5dab18508c607585d7741b (locked 2026-12-28). PASS means locked criteria met, not hypothesis true.",
+      "plan_lock": {
+        "locked_on": "2026-12-28",
+        "fingerprint_sha256": "16c15ccd5500297c934116c908537fe48f03e6169a5dab18508c607585d7741b",
+        "plan_file": "flagship_demo_dec28/test_plan.json"
+      },
+      "experiment": {
+        "command": [
+          "/usr/bin/python3",
+          "pilot_semiconductor/pilot.py",
+          "--split",
+          "50,25,25",
+          "--result-json",
+          "flagship_demo_dec28/result.json"
+        ],
+        "result": {
+          "mode": "secom-real",
+          "rows": 1567,
+          "fails": 104,
+          "split": {
+            "train": 783,
+            "validation": 392,
+            "test": 392,
+            "test_fails": 24,
+            "percentages": [
+              50.0,
+              25.0,
+              25.0
+            ],
+            "train_fails": 67,
+            "validation_fails": 13
+          },
+          "static_auc": 0.4648,
+          "recalibrated_auc": 0.4788,
+          "margin": 0.014,
+          "criteria": {
+            "min_margin": 0.05,
+            "min_recal_auc": 0.6
+          },
+          "verdict": "FAIL",
+          "selected_features": [
+            0,
+            21,
+            22,
+            26,
+            28,
+            33,
+            59,
+            64,
+            65,
+            78,
+            79,
+            103,
+            114,
+            122,
+            125,
+            129,
+            159,
+            160,
+            163,
+            164,
+            165,
+            166,
+            247,
+            249,
+            294,
+            295,
+            298,
+            299,
+            300,
+            337,
+            348,
+            387,
+            430,
+            431,
+            434,
+            435,
+            436,
+            437,
+            510,
+            519
+          ],
+          "dataset": "UCI SECOM, McCann & Johnston 2008, CC BY 4.0, DOI 10.24432/C54305"
+        },
+        "configuration": {
+          "split_percentages": [
+            50,
+            25,
+            25
+          ],
+          "chronological": true,
+          "top_k_features": 40,
+          "model": "Gaussian naive Bayes",
+          "dataset_version": "UCI SECOM DOI 10.24432/C54305"
+        }
+      },
+      "evidence": {
+        "claim": "Retraining a defect model on more recent production data improves forward-in-time defect prediction.",
+        "claim_picked_by": "human (claim extraction is not automated yet)",
+        "paper_finder_query": "semiconductor defect prediction model retraining drift",
+        "paper_finder_sources": "OpenAlex HTTP 429, Semantic Scholar HTTP 429, Europe PMC OK (5 papers)",
+        "citation_verification": {
+          "counts": {
+            "Verified": 5
+          },
+          "verified_dois": [
+            "10.1038/s41598-026-63373-7",
+            "10.3390/ma19194205",
+            "10.1002/smll.202510426",
+            "10.3390/mi17070864",
+            "10.3389/frai.2026.1904306"
+          ],
+          "report": "flagship_demo_dec28/verification_report.json"
+        },
+        "originality": {
+          "demo_corpus_closest": [
+            {
+              "similarity": 0.04,
+              "doi": "10.3390/ma19194205"
+            },
+            {
+              "similarity": 0.037,
+              "doi": "10.3390/mi17070864"
+            }
+          ],
+          "pipeline_cached50_closest": [
+            {
+              "similarity": 0.294,
+              "doi": "10.1109/atigb70203.2026.11628359"
+            },
+            {
+              "similarity": 0.232,
+              "doi": "10.1109/rcsm67767.2025.11507234"
+            },
+            {
+              "similarity": 0.195,
+              "doi": "10.1201/9781042044382-112"
+            }
+          ],
+          "note": "Word matching only; low score is not proof of originality."
+        },
+        "gap_signals": {
+          "total": 5,
+          "limitation": 1,
+          "challenge": 2,
+          "low_coverage_term": 2,
+          "report": "flagship_demo_dec28/gaps.md"
+        }
+      }
     }
   ],
   "note": "Failure Memory: failed tests will always stay here. Changing criteria after seeing the result is cheating; a new hypothesis will be pre-registered separately and then tested."

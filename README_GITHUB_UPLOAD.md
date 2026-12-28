@@ -1,0 +1,56 @@
+# Live Deploy Package — GitHub / Streamlit Cloud Upload Steps
+
+Prepared 28 December 2026. **Not deployed yet.** Upload only after
+Avdesh's explicit approval.
+
+## What is in this package (flat layout, repository root)
+
+All files sit beside `app.py`, which is how the app resolves its data
+paths on Streamlit Cloud (`_resolve_path` checks the same folder first):
+
+- `app.py`, `upload_feature.py`, `workspace_feature.py` — the platform
+- `requirements.txt` — streamlit, pypdf
+- `.streamlit/config.toml` — `maxUploadSize = 100` (100 MB upload limit)
+- `master_evidence_register.csv` — 100 problems, all Partial
+- `domain_mapping.json` — original 25 domains mapping
+- `failure_memory.json` / `failure_memory.md` — 11 records, 2 FAIL
+- `test_log.jsonl` — 11 recorded runs (append-only history, do not edit)
+- `opportunities.json` — Opportunity Ranking screen data
+- `confidence_report.json`, `confidence_report_claims.json` — Confidence
+  Claims screen data
+- `MANIFEST_SHA256.txt` — hash of every file above; verify before upload
+
+## Upload steps (GitHub web, no command line needed)
+
+1. Back up the current repository state first (download the repo ZIP
+   from GitHub: Code → Download ZIP). Keep it safe.
+2. Verify this package: extract it in a separate folder and check
+   `MANIFEST_SHA256.txt` hashes match. On mismatch, stop — do not upload.
+3. Open the repository `scientific-discovery-platform` on GitHub.
+4. Add file → Upload files. Drag in every file from this package,
+   including the `.streamlit` folder. GitHub will show which files
+   replace existing ones — that is expected for `app.py` and the data
+   files; nothing should be deleted.
+5. Commit with a clear message, e.g.
+   `Live update Dec 28: upload, relative search, workspace, 2 FAIL memory`.
+6. Streamlit Cloud redeploys automatically from the repository.
+   Wait for the deploy to finish, then open the live URL and verify:
+   Home search "climat changing problam for farmer" returns the farmers
+   climate problem; Path B upload accepts a small file; Failure Memory
+   shows 2 FAIL; Problems List shows 100.
+7. If anything is wrong, restore from the backup ZIP (step 1) and
+   report the exact error. Do not edit data files on GitHub by hand.
+
+## Honest limits on Streamlit Cloud
+
+- **My Workspace is local-only and ephemeral on Cloud.** It writes to
+  the server's temporary disk; saved notes/tests can disappear when the
+  app restarts, and there is no account or password. It is a personal
+  scratch space, not cloud storage. The same applies to the uploads log.
+- Upload limit is 100 MB per file (`.streamlit/config.toml` plus the
+  check inside `upload_feature.py`).
+- The register, Failure Memory, and test log are read-only in the app;
+  new real test records are added through the controlled sync procedure,
+  never by editing files on the live site.
+- Confidence labels stay honest: register Partial, opportunity ranking
+  Hypothesis, willingness to pay Unverified.

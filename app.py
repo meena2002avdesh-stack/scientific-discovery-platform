@@ -37,6 +37,7 @@ To run (on a laptop):
     streamlit run app.py
 """
 import csv
+import difflib
 import json
 import os
 import re
@@ -48,6 +49,29 @@ except ImportError:  # so syntax/data tests can run without streamlit
     st = None
 
 BASE = os.path.dirname(os.path.abspath(__file__))
+import sys
+if BASE not in sys.path:
+    sys.path.insert(0, BASE)
+try:
+    import upload_feature
+except ImportError:  # upload module missing: Home says so honestly
+    upload_feature = None
+try:
+    import workspace_feature
+except ImportError:  # workspace module missing: screen says so honestly
+    workspace_feature = None
+
+
+SCREENS = ["Home", "My Workspace", "Problems List", "Problem Detail",
+           "Failure Memory", "Opportunity Ranking", "Confidence Claims",
+           "Help"]
+
+
+def goto(screen, problem_label=None):
+    """Navigation callback: switch screen (and optionally problem)."""
+    st.session_state["screen"] = screen
+    if problem_label:
+        st.session_state["detail_choice"] = problem_label
 
 
 def _resolve_path(*candidates):
@@ -379,6 +403,11 @@ def friendly_value(value):
             "high": "High",
             "medium": "Medium",
             "low": "Low",
+            # Legacy domain-mapping value; display-only English label.
+            # The stored mapping record is not changed.
+            "Kareeb": "Nearest",
+            "Seedha": "Direct",
+            "FLAG": "Flagged",
         }
         known.update({k: v for k, v in TAG_LABELS.items()
                       if k in ENGINE_LABELS or "_" in k})
@@ -841,6 +870,144 @@ def score_text(row):
     return f"{s} / 35" if s is not None else "Not scored yet"
 
 
+# --- Problem search -------------------------------------------------------
+# First-user check (28 Dec 2026): "climat changing problam for farmer"
+# returned 0 results because the old search needed the whole typed phrase
+# to appear word-for-word. Search now works word by word: stopwords are
+# ignored, spelling variants match fuzzily (climat -> climate,
+# farmer -> farmers), and problems matching more of the typed words
+# rank first. No match still means an honest 0 -- nothing is invented.
+SEARCH_STOPWORDS = {
+    "a", "an", "and", "are", "for", "in", "is", "of", "on", "or",
+    "problem", "problems", "problam", "problams", "the", "to", "with",
+}
+# (field, weight): name and domain count most, evidence text least.
+SEARCH_FIELDS = (
+    ("display_name", 5.0),
+    ("original_ids", 5.0),
+    ("proposed_domain", 3.0),
+    ("scope_note", 2.0),
+    ("problem_description", 2.0),
+    ("scientific_evidence", 1.0),
+    ("existing_technology", 1.0),
+    ("limitations", 1.0),
+    ("research_gap", 1.0),
+    ("new_hypothesis", 1.0),
+    ("dataset", 1.0),
+)
+
+
+def _search_tokens(text):
+    return re.findall(r"[a-z0-9]+", (text or "").lower())
+
+
+def _token_variants(token):
+    """Light stemming so changing/change and farmers/farmer meet."""
+    variants = {token}
+    for suffix in ("ing", "ed", "es", "s"):
+        if token.endswith(suffix) and len(token) - len(suffix) >= 3:
+            variants.add(token[:-len(suffix)])
+    return variants
+
+
+def _token_match_quality(query_token, field_token):
+    """1.0 exact, lower for prefix/fuzzy, 0.0 for no match."""
+    if query_token == field_token:
+        return 1.0
+    if query_token.isdigit() or field_token.isdigit():
+        return 0.0  # IDs/numbers match exactly or not at all
+    q_vars = _token_variants(query_token)
+    f_vars = _token_variants(field_token)
+    if q_vars & f_vars:
+        return 0.95
+    if min(len(query_token), len(field_token)) >= 4 and (
+            field_token.startswith(query_token)
+            or query_token.startswith(field_token)):
+        return 0.92
+    if len(query_token) <= 3 or len(field_token) <= 3:
+        return 0.0
+    if query_token[0] != field_token[0]:
+        return 0.0  # fuzzy spelling only, not a different word
+    if abs(len(query_token) - len(field_token)) > 3:
+        return 0.0
+    best = 0.0
+    for qv in q_vars:
+        for fv in f_vars:
+            matcher = difflib.SequenceMatcher(None, qv, fv)
+            if matcher.real_quick_ratio() < 0.84:
+                continue
+            best = max(best, matcher.ratio())
+    threshold = 0.85 if len(query_token) <= 4 else 0.84
+    return best if best >= threshold else 0.0
+
+
+def search_problems(rows, query, domain_mapping=None):
+    """Ranked fuzzy search over the register rows (read-only).
+
+    Returns a list of dicts: {"row", "matched_words", "matched_count",
+    "search_score"}, best first -- more matched query words first, then
+    stronger (name/domain, closer spelling) matches, then total score.
+    matched_words shows what matched, e.g. "climat -> climate".
+    """
+    query_tokens = []
+    for token in _search_tokens(query):
+        if token not in SEARCH_STOPWORDS and token not in query_tokens:
+            query_tokens.append(token)
+    if not query_tokens:
+        return []
+    results = []
+    for row in rows:
+        field_tokens = []
+        for field, weight in SEARCH_FIELDS:
+            tokens = set(_search_tokens(row.get(field, "")))
+            if tokens:
+                field_tokens.append((weight, tokens))
+        entry = domain_entry(row, domain_mapping)
+        if entry and entry.get("original_domain"):
+            field_tokens.append(
+                (3.0, set(_search_tokens(entry["original_domain"]))))
+        matched_words = []
+        search_score = 0.0
+        for q_token in query_tokens:
+            best_quality, best_word, best_weighted = 0.0, None, 0.0
+            if q_token.isdigit():
+                # A number means a problem ID, not a number that happens
+                # to appear inside evidence text.
+                id_tokens = set(_search_tokens(row.get("original_ids", "")))
+                id_tokens.add(str(row.get("unique_no", "")))
+                if q_token in id_tokens:
+                    best_word, best_weighted = q_token, 5.0
+                if best_word:
+                    search_score += best_weighted
+                    if q_token not in matched_words:
+                        matched_words.append(q_token)
+                continue
+            for weight, tokens in field_tokens:
+                for f_token in tokens:
+                    quality = _token_match_quality(q_token, f_token)
+                    if quality and quality * weight > best_weighted:
+                        best_quality = quality
+                        best_word = f_token
+                        best_weighted = quality * weight
+            if best_word:
+                search_score += best_weighted
+                label = (q_token if best_word == q_token
+                         else f"{q_token} -> {best_word}")
+                if label not in matched_words:
+                    matched_words.append(label)
+        if matched_words:
+            results.append({
+                "row": row,
+                "matched_words": matched_words,
+                "matched_count": len(matched_words),
+                "search_score": round(search_score, 2),
+            })
+    results.sort(key=lambda r: (-r["matched_count"], -r["search_score"],
+                                -(total_score(r["row"]) or 0),
+                                r["row"].get("display_name", "")))
+    return results
+
+
 def name_badge(row):
     if is_reconstructed(row):
         return ('<span style="border:2px solid orange;color:orange;'
@@ -887,52 +1054,260 @@ def problem_card(row, domain_mapping=None):
     st.divider()
 
 
+def _render_upload_result(result, data=None):
+    st.success(f"File read: **{result['file_name']}** "
+               f"({result['size_human']}, {result['extension']})")
+    st.caption(f"SHA-256: `{result['sha256']}`")
+    st.write(f"Confidence: {CONFIDENCE_LABEL.get(result['confidence'], result['confidence'])}")
+    if result["kind"] == "document":
+        if result.get("pages") is not None:
+            st.write(f"Pages: **{result['pages']}** · Words extracted: "
+                     f"**{result['words_extracted']}** · Reading method: "
+                     f"{result['method']}")
+        elif result.get("slides") is not None:
+            st.write(f"Slides: **{result['slides']}** · Words extracted: "
+                     f"**{result['words_extracted']}** · Reading method: "
+                     f"{result['method']}")
+        elif result.get("paragraphs") is not None:
+            st.write(f"Paragraphs: **{result['paragraphs']}** · Words "
+                     f"extracted: **{result['words_extracted']}** · "
+                     f"Reading method: {result['method']}")
+        else:
+            st.write(f"Words extracted: **{result['words_extracted']}**")
+        if not result["notes"]:
+            st.warning("No readable text was extracted from this file, so "
+                       "no evidence lines were made. Scanned or image files "
+                       "need OCR, which this version does not do. "
+                       "Nothing was invented.")
+        else:
+            st.markdown("**Evidence lines (from your document)**")
+            for i, note in enumerate(result["notes"], start=1):
+                st.write(f"{i}. {note['text']}")
+                st.caption(f"Confidence: {note['confidence']} — {note['reason']}")
+        st.markdown("**What was left out**")
+        st.write(result["left_out"])
+    elif result["kind"] == "image":
+        st.write(f"Format: **{result['image_format']}** · Dimensions: "
+                 f"**{result['dimensions']}**")
+        if data:
+            try:
+                st.image(data, caption=result["file_name"])
+            except Exception:
+                st.warning("This image could not be displayed here, but "
+                           "its size, dimensions and hash above are exact.")
+        st.warning("Text inside this image was not read. OCR is not "
+                   "available yet, so no evidence was made from the image. "
+                   "Nothing was invented.")
+        st.markdown("**What was left out**")
+        st.write(result["left_out"])
+    elif result["kind"] == "structure":
+        st.markdown("**JSON structure**")
+        st.code("\n".join(result["structure_lines"]))
+        st.markdown("**What was left out / caution**")
+        st.write(result["left_out"])
+    else:
+        if result.get("sheets"):
+            st.write(f"Sheets in file: **{result['sheets']}** (first sheet read)")
+        st.write(f"Rows: **{result['rows']}** · Columns: **{result['columns']}**")
+        st.markdown("**First rows**")
+        st.table([dict(zip(result["preview_header"], row))
+                  for row in result["preview_rows"]])
+        st.markdown("**Column check**")
+        for col in result["column_stats"]:
+            line = (f"**{col['name']}** — missing {col['missing']} "
+                    f"({col['missing_percent']}%)")
+            if "numeric" in col:
+                n = col["numeric"]
+                line += (f" · numeric: min {n['min']}, max {n['max']}, "
+                         f"mean {n['mean']}, median {n['median']}")
+            elif col.get("top_values"):
+                line += " · most common: " + ", ".join(
+                    f"{v} ({c})" for v, c in col["top_values"])
+            st.write(line)
+        st.markdown("**What was left out / caution**")
+        st.write(result["left_out"])
+    st.caption("This upload was recorded in the local uploads log with its "
+               "hash, date and size. The test log and Failure Memory were "
+               "not changed. On Streamlit Cloud local storage is temporary.")
+    # Evidence workflow: DOI, gap, hypothesis, locked criteria, verdict.
+    st.markdown("**Citations / DOIs detected**")
+    if result.get("dois"):
+        for doi in result["dois"]:
+            st.write(f"- DOI: `{doi}` — detected in your file only; "
+                     "not yet verified against Crossref.")
+    else:
+        st.write("No DOI found in this file. Citation status: Unverified.")
+    st.markdown("**Research gap signals**")
+    if result.get("gap_signals"):
+        for g in result["gap_signals"]:
+            st.write(f"- {g['text']}")
+            st.caption(f"Confidence: {g.get('confidence','Partial')} — "
+                       f"{g.get('reason','Signal only; human review needed.')}")
+    else:
+        st.write("No gap signal found by simple keyword check. "
+                 "That does not prove there is no gap (Unverified).")
+    if workspace_feature is None:
+        st.warning("Workspace module not found next to the dashboard. "
+                   "Copy workspace_feature.py beside app.py and reload.")
+        return
+    key = result["sha256"][:12]
+    st.markdown("**Hypothesis and locked test criteria**")
+    st.caption("Write the hypothesis and lock the criteria BEFORE running "
+               "a test. PASS means locked criteria were met; it does not "
+               "prove the hypothesis is true.")
+    problem = st.text_input("Problem", key=f"wf_problem_{key}",
+                            placeholder="Example: Semiconductor defects")
+    hypothesis = st.text_area("Hypothesis draft", key=f"wf_hyp_{key}",
+        placeholder="Example: A model retrained on recent data beats the static model.")
+    criteria = st.text_area("Locked criteria (write before the test)",
+        key=f"wf_crit_{key}",
+        placeholder="Example: margin >= +0.05 AUC and AUC >= 0.60")
+    # Failure Memory recall warning (read-only).
+    try:
+        records, _note = load_test_records()
+    except Exception:
+        records = []
+    fails = [r for r in records
+             if str(r.get("verdict", r.get("result", ""))).upper() == "FAIL"]
+    words = {w for w in re.findall(r"[a-z]{4,}",
+             (problem + " " + hypothesis + " " + result["file_name"]).lower())}
+    matched = []
+    for r in fails:
+        title = str(r.get("title", r.get("hypothesis", r.get("id", ""))))
+        if words & set(re.findall(r"[a-z]{4,}", title.lower())):
+            matched.append(title)
+    if matched:
+        st.warning("WARNING — Failure Memory recall: a similar test "
+                   "already FAILed: " + "; ".join(matched[:3]) +
+                   ". Check Failure Memory before repeating it.")
+    elif fails:
+        st.info(f"Failure Memory holds {len(fails)} recorded FAIL(s); "
+                "none matches the words above. That is not proof this "
+                "hypothesis is new.")
+    verdict = st.selectbox("Test verdict (after running the test)",
+                           ["INCONCLUSIVE", "PASS", "FAIL"],
+                           key=f"wf_verdict_{key}")
+    result_summary = st.text_input("Result summary (numbers, honestly)",
+                                   key=f"wf_result_{key}")
+    col1, col2 = st.columns(2)
+    with col1:
+        if st.button("Save evidence to My Workspace", key=f"save_ev_{key}"):
+            data_ws = workspace_feature.load_workspace()
+            workspace_feature.save_upload_evidence(data_ws, result)
+            workspace_feature.save_workspace(data_ws)
+            st.success("Evidence saved in My Workspace. Confidence stays "
+                       "Partial — saving does not verify it.")
+    with col2:
+        if st.button("Save test record (local workspace)",
+                     key=f"save_test_{key}"):
+            data_ws = workspace_feature.load_workspace()
+            entry = workspace_feature.add_test_record(
+                data_ws, problem, hypothesis, criteria, verdict,
+                dataset_name=result["file_name"],
+                dataset_sha256=result["sha256"],
+                result_summary=result_summary)
+            if entry:
+                workspace_feature.save_workspace(data_ws)
+                st.success(f"Test record saved locally: {verdict}. "
+                           "The official test log and Failure Memory "
+                           "were not changed.")
+            else:
+                st.warning("Write problem, hypothesis and locked "
+                           "criteria first. No verdict without criteria.")
+
+
+def home_start_panels(rows, domain_mapping=None):
+    """Path A and Path B together at the top of Home (owner decision)."""
+    st.markdown("## Start here — search a problem, or upload your file")
+    col_a, col_b = st.columns(2)
+    with col_a:
+        st.subheader("Path A — Problem Search")
+        st.caption("Search the 100 problems. No file needed. "
+                   "Words are matched one by one and spelling need not "
+                   "be exact. Tap a result to open its full detail.")
+        query = st.text_input(
+            "🔎 Search a problem", "", key="home_problem_search",
+            placeholder="Example: railway, climate farmer, water, 99")
+        if query:
+            found = search_problems(rows, query, domain_mapping)
+            matches = [item["row"] for item in found]
+            st.write(f"**{len(matches)} matching problem(s).**")
+            for item in found[:5]:
+                row = item["row"]
+                label = (f"#{row.get('original_ids','')} — "
+                         f"{row.get('display_name','')}")
+                st.write(f"**{label}** — "
+                         f"score {score_text(row)} · "
+                         f"{row.get('confidence','')} · "
+                         f"{domain_text(row, domain_mapping)}")
+                st.caption("Matched words: "
+                           + ", ".join(item["matched_words"]))
+                st.button(f"Open detail: {row.get('display_name','')}",
+                          key=f"open_{row.get('unique_no','')}",
+                          on_click=goto,
+                          args=("Problem Detail", label))
+            if len(matches) > 5:
+                st.caption(f"Showing first 5 of {len(matches)}. "
+                           "Open Problems List to see all matches.")
+                st.button("Open Problems List", key="home_open_list",
+                          on_click=goto, args=("Problems List",))
+            if not matches:
+                st.warning("No problem matches this search. Try another "
+                           "word — no result was invented.")
+    with col_b:
+        st.subheader("Path B — Upload Your File")
+        st.caption("Upload your own file. Maximum size: 100 MB. "
+                   "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG.")
+        if upload_feature is None:
+            st.warning("Upload module not found next to the dashboard. "
+                       "Copy upload_feature.py beside app.py and reload.")
+            return
+        uploaded = st.file_uploader(
+            "Choose a file (maximum 100 MB)",
+            type=["pdf", "docx", "pptx", "txt", "md", "csv", "xlsx",
+                  "json", "jpg", "jpeg", "png"],
+            key="home_upload")
+        if uploaded is not None:
+            data = uploaded.getvalue()
+            try:
+                result = upload_feature.analyse_upload(uploaded.name, data)
+            except upload_feature.UploadRefused as exc:
+                st.error(str(exc))
+                return
+            seen_key = f"logged_{result['sha256']}"
+            if not st.session_state.get(seen_key):
+                try:
+                    upload_feature.record_upload(
+                        uploaded.name, data, result["extension"],
+                        result["summary"])
+                    st.session_state[seen_key] = True
+                except OSError as exc:
+                    st.warning(f"File was read, but the local uploads log "
+                               f"could not be written: {exc}")
+            _render_upload_result(result, data)
+    st.divider()
+
+
 def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
     st.title("Unified AI Scientific Discovery Platform")
     st.write("**One line:** find a scientific problem, see its evidence and "
              "confidence label, and check the cheapest (₹0) test — with every "
              "PASS and FAIL recorded.")
+    home_start_panels(rows, domain_mapping)
     st.write("Problem → Evidence → Existing Technology → Research Gap → "
              "Hypothesis → ₹0 Test → Result recorded.")
-    st.write("**Who it is for:** students, researchers, engineers and "
+    st.write("**Who it is for:** researchers, engineers and "
              "organisations who want research claims with sources and honest "
              "confidence labels, not unsupported promises.")
-    st.info("How to use: open Problems List to search a problem, Problem Detail "
-            "to read its evidence and ₹0 test, Failure Memory to see recorded "
-            "PASS and FAIL tests, Opportunity Ranking for focus proposals, and "
-            "Confidence Claims to check how strong each claim is.")
+    st.info("How to use: search above (Path A) or upload your file (Path B). "
+            "Save evidence and test records in My Workspace. Failure Memory "
+            "shows recorded PASS and FAIL tests, Confidence Claims shows "
+            "how strong each claim is, and Help explains everything in "
+            "simple steps.")
     st.caption("Honest status on 28 December 2026: 100 problems screened "
                "(confidence Partial), first real-data pilot PASS recorded; "
                "user proof is still pending and business demand is Unverified. "
                "A score is a signal, not proof of demand or a working solution.")
-    with st.expander("Guided demo path — for a medical (MBBS) student"):
-        st.write("A 10-minute path through problems a final-year medical "
-                 "student may recognise. This is research and study support "
-                 "only — the platform does not give medical diagnosis or "
-                 "treatment advice.")
-        demo_names = [
-            "Basic Education Learning Gap",
-            "Affordable Medical Diagnosis",
-            "Lack of New Treatments for Antibiotic Resistance",
-            "Rare Disease Diagnosis Delays",
-            "Sepsis Early Identification",
-        ]
-        by_name = {r.get("display_name", ""): r for r in rows}
-        for i, name in enumerate(demo_names, start=1):
-            row = by_name.get(name)
-            if row:
-                st.write(f"{i}. **#{row.get('original_ids','')} {name}** — "
-                         f"score {score_text(row)}, confidence "
-                         f"{row.get('confidence','')}. Open Problem Detail "
-                         "and read: evidence, research gap, hypothesis, ₹0 test.")
-            else:
-                st.write(f"{i}. **{name}** — search it in Problems List.")
-        st.write("Then open **Failure Memory** to see a recorded FAIL next to "
-                 "the Semiconductor PASS records, and **Confidence Claims** "
-                 "to see why no claim is labelled Verified yet.")
-        st.caption("Useful questions while viewing: Is the evidence clear? "
-                   "Is the confidence label honest? Would this help your "
-                   "study or research workflow? What is missing?")
     scored = [r for r in rows if total_score(r) is not None]
     ready = [r for r in rows if r.get("register_status") == "Ready for review"]
     recon = [r for r in rows if is_reconstructed(r)]
@@ -1006,13 +1381,12 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
     sort_by = st.selectbox("Sort", ["Total score (high to low)", "Original ID", "Name (A–Z)"])
 
     out = rows
+    matched_by_id = {}
     if query:
-        q = query.lower()
-        search_fields = ("display_name", "scope_note", "problem_description",
-                         "proposed_domain", "new_hypothesis", "dataset",
-                         "original_ids")
-        out = [r for r in out if q in " ".join(
-            r.get(field, "") for field in search_fields).lower()]
+        found = search_problems(rows, query, domain_mapping)
+        out = [item["row"] for item in found]
+        matched_by_id = {item["row"].get("unique_no"): item["matched_words"]
+                         for item in found}
     if sel_original:
         out = [r for r in out
                if original_domain_name(r, domain_mapping) in sel_original]
@@ -1024,7 +1398,11 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
         out = [r for r in out if r.get("register_status") in sel_status]
     if sel_name:
         out = [r for r in out if r.get("name_status") in sel_name]
-    if sort_by.startswith("Total score"):
+    if query:
+        # Search results stay ranked by matched words (best first);
+        # the Sort choice applies when there is no search text.
+        pass
+    elif sort_by.startswith("Total score"):
         # Unscored always last — "Not scored yet", never 0.
         out = sorted(out, key=lambda r: (total_score(r) is None, -(total_score(r) or 0)))
     elif sort_by == "Name (A–Z)":
@@ -1032,6 +1410,9 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
     else:
         out = sorted(out, key=lambda r: int(r["unique_no"]) if r.get("unique_no", "").isdigit() else 9999)
     st.write(f"Showing {len(out)} of {len(rows)} problems.")
+    if query and out:
+        st.caption("Ranked by matched words, best match first. "
+                   "Spelling need not be exact.")
     if not out:
         st.warning("No problem matches this search and filter combination. "
                    "Clear the search text or remove a filter and try again — "
@@ -1044,6 +1425,9 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
         st.caption(f"Showing the first {show_limit} cards. Use search or "
                    "filters, or increase the card limit, to see more.")
     for row in out[:show_limit]:
+        if row.get("unique_no") in matched_by_id:
+            st.caption("Matched words: " + ", ".join(
+                matched_by_id[row.get("unique_no")]))
         problem_card(row, domain_mapping)
 
 
@@ -1054,11 +1438,28 @@ def field_or_unverified(row, field):
 
 def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
     st.title("Problem Detail")
+    nav1, nav2 = st.columns(2)
+    with nav1:
+        st.button("← Back to Home search", key="detail_back_home",
+                  on_click=goto, args=("Home",))
+    with nav2:
+        st.button("← Back to Problems List", key="detail_back_list",
+                  on_click=goto, args=("Problems List",))
     if domain_mapping_note:
         st.caption(domain_mapping_note)
     labels = [f"#{r.get('original_ids','')} — {r.get('display_name','')}" for r in rows]
-    choice = st.selectbox("Choose a problem", labels)
+    if st.session_state.get("detail_choice") not in labels:
+        st.session_state["detail_choice"] = labels[0] if labels else None
+    choice = st.selectbox("Choose a problem", labels,
+                          key="detail_choice")
     row = rows[labels.index(choice)]
+    st.info(
+        f"**In short:** score {score_text(row)} · confidence "
+        f"{row.get('confidence','')} (Partial means some evidence, gaps "
+        f"remain). Research gap: "
+        f"{(row.get('research_gap') or 'Not yet checked (Unverified).')[:300]} "
+        f"Hypothesis (not proof): "
+        f"{(row.get('new_hypothesis') or 'Not yet checked (Unverified).')[:300]}")
     st.caption("Read in order: what the problem is, what the evidence says, "
                "what exists today, the research gap, the hypothesis, and the "
                "₹0 test. The hypothesis is not proof.")
@@ -1431,6 +1832,153 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         st.divider()
 
 
+def screen_workspace():
+    st.title("My Workspace")
+    st.write("Your own space on this computer: your problems, uploads, "
+             "evidence, tests and results.")
+    st.warning("Local workspace only — this is **not** a cloud account. "
+               "There is no password and no login security. On your own "
+               "laptop your data stays in the workspace_data folder. On "
+               "Streamlit Cloud local storage is temporary and can be "
+               "lost on restart. Do not store private or patient data here.")
+    if workspace_feature is None:
+        st.error("Workspace module not found next to the dashboard. "
+                 "Copy workspace_feature.py beside app.py and reload.")
+        return
+    data = workspace_feature.load_workspace()
+    name = st.text_input("Your name (only shown here, no password)",
+                         data.get("user_name", ""), key="ws_name",
+                         placeholder="Example: your name")
+    if st.button("Save my name", key="ws_save_name"):
+        workspace_feature.set_user_name(data, name)
+        workspace_feature.save_workspace(data)
+        st.success("Name saved in this local workspace.")
+    if data.get("user_name"):
+        st.write(f"Welcome, **{data['user_name']}**. You are the first "
+                 "user of this platform.")
+    st.button("Upload a file (Home, Path B)", key="ws_go_upload",
+              on_click=goto, args=("Home",))
+
+    st.subheader("My uploads")
+    log_path = (upload_feature.UPLOADS_LOG if upload_feature
+                else os.path.join(BASE, "uploads", "uploads_log.jsonl"))
+    uploads = workspace_feature.read_uploads_log(log_path)
+    if not uploads:
+        st.write("No uploads yet. Go to Home, Path B, and upload a file "
+                 "(maximum 100 MB).")
+    for entry in uploads[:20]:
+        st.write(f"**{entry.get('file_name','')}** "
+                 f"({entry.get('extension','')}, "
+                 f"{entry.get('size_bytes','')} bytes) — "
+                 f"{entry.get('summary','')}")
+        st.caption(f"Uploaded: {entry.get('uploaded_at_utc','')} · "
+                   f"SHA-256: `{entry.get('sha256','')}` · "
+                   f"Confidence: Partial")
+
+    st.subheader("My problems")
+    if not data["problems"]:
+        st.write("No problem saved yet. Add one below, or search on Home.")
+    for entry in data["problems"][:20]:
+        st.write(f"**{entry.get('title','')}** — {entry.get('description','')}")
+        st.caption(f"Confidence: {entry.get('confidence','Hypothesis')} · "
+                   f"Added: {entry.get('created_at_utc','')}")
+    with st.expander("Add a problem"):
+        p_title = st.text_input("Problem title", key="ws_p_title")
+        p_desc = st.text_area("Problem description", key="ws_p_desc")
+        if st.button("Save problem", key="ws_add_problem"):
+            entry = workspace_feature.add_problem(data, p_title, p_desc)
+            if entry:
+                workspace_feature.save_workspace(data)
+                st.success("Problem saved. Reload to see it above.")
+            else:
+                st.warning("Write a problem title first.")
+
+    st.subheader("My evidence")
+    if not data["evidence"]:
+        st.write("No saved evidence yet. Upload a file on Home, Path B, "
+                 "and tap **Save evidence to My Workspace**.")
+    for entry in data["evidence"][:20]:
+        st.write(f"**{entry.get('title','')}** — saved "
+                 f"{entry.get('saved_at_utc','')}")
+        for i, note in enumerate(entry.get("notes", []), start=1):
+            st.write(f"{i}. {note.get('text','')}")
+            st.caption(f"Confidence: {note.get('confidence','Partial')} — "
+                       "saving evidence does not verify it.")
+        for doi in entry.get("dois", []):
+            st.write(f"DOI detected: `{doi}` (not yet verified)")
+        for g in entry.get("gap_signals", []):
+            st.write(f"Gap signal: {g.get('text','')}")
+        if entry.get("left_out"):
+            st.caption(f"What was left out: {entry['left_out']}")
+        st.divider()
+
+    st.subheader("My tests and results")
+    st.caption("Local workspace records only. PASS = locked criteria "
+               "were met; FAIL = they were not; INCONCLUSIVE = no valid "
+               "verdict. Official records live in Failure Memory.")
+    if not data["tests"]:
+        st.write("No test record yet. Upload a file on Home, write the "
+                 "hypothesis and locked criteria, run the test, then "
+                 "save the honest verdict.")
+    for entry in data["tests"][:30]:
+        st.write(f"**{entry.get('problem','')}** — "
+                 f"**{entry.get('verdict','')}**")
+        st.write(f"Hypothesis: {entry.get('hypothesis','')}")
+        st.write(f"Locked criteria: {entry.get('locked_criteria','')}")
+        if entry.get("result_summary"):
+            st.write(f"Result: {entry['result_summary']}")
+        st.caption(f"Dataset: {entry.get('dataset_name','')} · "
+                   f"SHA-256: `{entry.get('dataset_sha256','')}` · "
+                   f"Recorded: {entry.get('recorded_at_utc','')}")
+        st.divider()
+
+
+def screen_help():
+    st.title("Help — how to use this platform")
+    st.markdown(
+        "### Purpose\n"
+        "**Problem → Evidence → Existing Technology → Research Gap → "
+        "Hypothesis → Test → Result recorded.**\n\n"
+        "This is a scientific discovery platform. It is not a student "
+        "revision app.\n")
+    st.markdown(
+        "### Start in 4 simple steps\n"
+        "1. **Search a problem (Home, Path A):** type a word like "
+        "*railway* or *water*. Tap **Open detail** on a result.\n"
+        "2. **Or upload your file (Home, Path B):** PDF, DOCX, PPTX, TXT, "
+        "MD, CSV, XLSX, JSON, JPG or PNG, maximum **100 MB**. You will see "
+        "evidence lines, detected DOIs and research gap signals, each "
+        "with a confidence label.\n"
+        "3. **Hypothesis and locked criteria:** write the hypothesis and "
+        "lock the test criteria BEFORE running a test. Check the Failure "
+        "Memory warning so a failed test is not repeated blindly.\n"
+        "4. **Record the result:** save PASS, FAIL or INCONCLUSIVE "
+        "honestly in My Workspace. **Failure Memory** shows official "
+        "recorded tests; **Confidence Claims** shows how strong each "
+        "claim is.\n")
+    st.markdown(
+        "### Confidence labels — what they mean\n"
+        "- 🟢 **Verified** — confirmed by reliable sources.\n"
+        "- 🟡 **Partial** — some evidence exists, gaps remain. Most "
+        "things here are Partial, including evidence from uploads.\n"
+        "- 🔵 **Hypothesis** — an idea, not yet tested. Not proof.\n"
+        "- ⚪ **Unverified** — not yet checked.\n")
+    st.markdown(
+        "### Honest limits\n"
+        "- Evidence lines are sentences from your own document. They are "
+        "not checked against outside sources. Detected DOIs are not yet "
+        "verified. Gap signals need human review.\n"
+        "- Scanned PDFs and photos: text inside is not read yet (no OCR). "
+        "The platform will say so; it will not invent evidence.\n"
+        "- My Workspace is local only. No password, no cloud account. "
+        "On Streamlit Cloud it can be lost on restart.\n"
+        "- No Evidence → No Claim. No Valid Reason → No Verdict. A PASS "
+        "means locked criteria were met; it does not prove a hypothesis "
+        "is true. No discovery or business success is guaranteed.\n")
+    st.button("← Back to Home", key="help_back_home",
+              on_click=goto, args=("Home",))
+
+
 def main():
     if st is None:
         raise SystemExit("Streamlit is not installed. Run: pip install -r requirements.txt")
@@ -1442,11 +1990,12 @@ def main():
         "@media (max-width:640px){"
         "[data-testid='stMetricValue']{font-size:1.3rem}"
         "h1{font-size:1.7rem!important}h2{font-size:1.35rem!important}"
-        "h3{font-size:1.15rem!important}}"
+        "h3{font-size:1.15rem!important}"
+        ".stButton>button{width:100%;min-height:44px}"
+        "div[data-testid='stHorizontalBlock']{flex-wrap:wrap}}"
         "</style>", unsafe_allow_html=True)
     st.sidebar.title("Scientific Discovery Platform")
-    st.sidebar.caption("Evidence, confidence labels and recorded tests — "
-                       "read-only.")
+    st.sidebar.caption("Evidence, confidence labels and recorded tests.")
     with st.sidebar.expander("Data file settings (advanced)"):
         csv_name = st.text_input("Register data file",
                                  os.path.basename(DEFAULT_CSV))
@@ -1486,14 +2035,18 @@ def main():
         st.error("Register data was not found — the dashboard only "
                  "reads data, it does not invent it.")
         return
-    screen = st.sidebar.radio(
-        "Screen",
-        ["Home", "Problems List", "Problem Detail", "Failure Memory",
-         "Opportunity Ranking", "Confidence Claims"],
-    )
-    st.sidebar.caption("Read-only dashboard — data is not changed from here.")
+    if st.session_state.get("screen") not in SCREENS:
+        st.session_state["screen"] = "Home"
+    screen = st.sidebar.radio("Screen", SCREENS, key="screen")
+    st.sidebar.caption("Register data is read-only. Your uploaded file is "
+                       "read on Home (Path B). My Workspace is local only, "
+                       "no password and no cloud account.")
     if screen == "Home":
         screen_home(rows, domain_mapping, domain_mapping_note)
+    elif screen == "My Workspace":
+        screen_workspace()
+    elif screen == "Help":
+        screen_help()
     elif screen == "Problems List":
         screen_list(rows, domain_mapping, domain_mapping_note)
     elif screen == "Problem Detail":
