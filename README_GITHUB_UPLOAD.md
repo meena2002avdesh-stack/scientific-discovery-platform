@@ -63,3 +63,13 @@ with `sample_trd_breakdown.csv` and `sample_secom_like.csv`
 section shows patterns, locked criteria fingerprint, recall check
 and a PASS/FAIL/INCONCLUSIVE verdict. This package is prepared only;
 deployment still needs Avdesh's explicit approval.
+
+## Cloud account / Supabase (28 December 2026, night)
+New files beside app.py: `cloud_workspace.py`, `supabase_schema.sql`.
+My Workspace gains an OPTIONAL sign-in section; local workspace is
+unchanged. Before/after upload, the owner must: (1) run
+supabase_schema.sql in Supabase Dashboard -> SQL Editor, (2) add
+SUPABASE_URL and SUPABASE_ANON_KEY in Streamlit Cloud -> app Settings ->
+Secrets (never in GitHub or chat; never the service_role key or database
+password). Without Secrets the app honestly shows local workspace only.
+Deployment still needs Avdesh's explicit approval.

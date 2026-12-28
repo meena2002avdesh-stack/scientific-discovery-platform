@@ -72,6 +72,10 @@ try:
     import ai_brain
 except ImportError:  # AI brain missing: explanation section says so
     ai_brain = None
+try:
+    import cloud_workspace
+except ImportError:  # cloud module missing: workspace stays local, says so
+    cloud_workspace = None
 
 
 SCREENS = ["Home", "My Workspace", "Problems List", "Problem Detail",
@@ -2069,20 +2073,153 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         st.divider()
 
 
+def _cloud_configure_from_secrets():
+    """Pass Streamlit Secrets (SUPABASE_URL / SUPABASE_ANON_KEY) to the
+    cloud module in memory. Keys never appear in code, GitHub or chat.
+    On a laptop the same names can be set as environment variables."""
+    if cloud_workspace is None:
+        return False
+    url = key = None
+    try:
+        url = st.secrets.get("SUPABASE_URL")
+        key = st.secrets.get("SUPABASE_ANON_KEY")
+    except Exception:
+        url = key = None
+    return cloud_workspace.configure(url, key)
+
+
+def _render_cloud_signin(local_data):
+    """Optional Supabase sign-in + cloud workspace. Local workspace below
+    keeps working whether or not cloud is configured or signed in."""
+    st.subheader("Cloud account (optional)")
+    if cloud_workspace is None:
+        st.info("Cloud module not found next to the dashboard. "
+                "Copy cloud_workspace.py beside app.py and reload. "
+                "Local workspace below still works.")
+        return
+    _cloud_configure_from_secrets()
+    status = cloud_workspace.status()
+    if not status["configured"]:
+        st.info(status["label"])
+        return
+    session = st.session_state.get("cloud_session")
+    if not session:
+        st.write("Sign in to see the same My Workspace on phone and "
+                 "laptop. Your password goes only to Supabase Auth over "
+                 "HTTPS; it is never stored by this platform.")
+        email = st.text_input("Email", key="cloud_email",
+                              placeholder="you@example.com")
+        password = st.text_input("Password", key="cloud_password",
+                                 type="password")
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            if st.button("Sign in", key="cloud_signin"):
+                try:
+                    st.session_state["cloud_session"] = \
+                        cloud_workspace.sign_in(email, password)
+                    st.success("Signed in. Your cloud workspace is below.")
+                    st.rerun()
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        with col2:
+            if st.button("Create account", key="cloud_signup"):
+                try:
+                    result = cloud_workspace.sign_up(email, password)
+                    if result.get("needs_email_confirmation"):
+                        st.info(result["message"])
+                    else:
+                        st.session_state["cloud_session"] = result
+                        st.success("Account created and signed in.")
+                        st.rerun()
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        with col3:
+            if st.button("Forgot password", key="cloud_reset"):
+                try:
+                    st.info(cloud_workspace.request_password_reset(email))
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        st.caption("New password must be at least 10 characters. "
+                   "Forgot password emails you a reset link from Supabase.")
+        return
+    st.success(f"Signed in as **{session.get('email', '')}**. This cloud "
+               "workspace is yours only (Row Level Security: other users "
+               "cannot see your rows).")
+    if st.button("Sign out", key="cloud_signout"):
+        cloud_workspace.sign_out(session)
+        st.session_state.pop("cloud_session", None)
+        st.rerun()
+    if st.button("Import this device's local workspace into my account",
+                 key="cloud_import"):
+        try:
+            counts = cloud_workspace.import_local_workspace(session,
+                                                            local_data)
+            st.success(f"Import sent: {counts['problems']} problem(s), "
+                       f"{counts['evidence']} evidence item(s), "
+                       f"{counts['tests']} test(s), "
+                       f"{counts['skipped']} skipped. {counts['note']}")
+        except cloud_workspace.CloudError as exc:
+            st.error(str(exc))
+    try:
+        problems = cloud_workspace.list_problems(session)
+        evidence = cloud_workspace.list_evidence(session)
+        tests = cloud_workspace.list_tests(session)
+    except cloud_workspace.CloudError as exc:
+        st.error(str(exc))
+        return
+    st.write(f"**Cloud problems: {len(problems)}**")
+    for entry in problems[:20]:
+        st.write(f"- **{entry.get('title', '')}** — "
+                 f"{entry.get('description') or ''}")
+        st.caption(f"Confidence: {entry.get('confidence', 'Hypothesis')} · "
+                   f"Added: {entry.get('created_at', '')}")
+    with st.expander("Add a problem to cloud workspace"):
+        c_title = st.text_input("Problem title", key="cloud_p_title")
+        c_desc = st.text_area("Problem description", key="cloud_p_desc")
+        if st.button("Save problem to cloud", key="cloud_add_problem"):
+            try:
+                cloud_workspace.add_problem(session, c_title, c_desc)
+                st.success("Problem saved to your cloud workspace. "
+                           "Reload to see it above.")
+            except cloud_workspace.CloudError as exc:
+                st.error(str(exc))
+    st.write(f"**Cloud evidence: {len(evidence)}**")
+    for entry in evidence[:20]:
+        st.write(f"- **{entry.get('title') or entry.get('file_name', '')}**")
+        st.caption(f"SHA-256: `{entry.get('sha256') or ''}` · "
+                   f"Confidence: {entry.get('confidence', 'Partial')} — "
+                   "saving does not verify it.")
+    st.write(f"**Cloud tests and results: {len(tests)}**")
+    st.caption("Personal workspace records only. Official records live "
+               "in Failure Memory.")
+    for entry in tests[:20]:
+        st.write(f"- **{entry.get('problem', '')}** — "
+                 f"**{entry.get('verdict', '')}**")
+        st.caption(f"Hypothesis: {entry.get('hypothesis', '')} · "
+                   f"Locked criteria: {entry.get('locked_criteria', '')}")
+    st.divider()
+
+
 def screen_workspace():
     st.title("My Workspace")
-    st.write("Your own space on this computer: your problems, uploads, "
-             "evidence, tests and results.")
-    st.warning("Local workspace only — this is **not** a cloud account. "
-               "There is no password and no login security. On your own "
-               "laptop your data stays in the workspace_data folder. On "
-               "Streamlit Cloud local storage is temporary and can be "
-               "lost on restart. Do not store private or patient data here.")
+    st.write("Your own space: your problems, uploads, evidence, tests "
+             "and results. Sign in (optional) for the same workspace on "
+             "phone and laptop, or use the local workspace on this "
+             "computer without any account.")
     if workspace_feature is None:
         st.error("Workspace module not found next to the dashboard. "
                  "Copy workspace_feature.py beside app.py and reload.")
         return
     data = workspace_feature.load_workspace()
+    _render_cloud_signin(data)
+    st.subheader("Local workspace (this computer/browser)")
+    st.warning("The local workspace below is **not** a cloud account. "
+               "There is no password and no login security for it. On "
+               "your own laptop its data stays in the workspace_data "
+               "folder. On Streamlit Cloud local storage is temporary "
+               "and can be lost on restart. Do not store private or "
+               "patient data here. Use the cloud account above for "
+               "workspace data you want on every device.")
     name = st.text_input("Your name (only shown here, no password)",
                          data.get("user_name", ""), key="ws_name",
                          placeholder="Example: your name")
