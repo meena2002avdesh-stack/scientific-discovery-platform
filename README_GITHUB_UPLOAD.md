@@ -54,3 +54,12 @@ paths on Streamlit Cloud (`_resolve_path` checks the same folder first):
   never by editing files on the live site.
 - Confidence labels stay honest: register Partial, opportunity ranking
   Hypothesis, willingness to pay Unverified.
+
+## Autonomous workflow (28 December 2026, evening)
+New file `autonomous_workflow.py` must be uploaded beside `app.py`,
+with `sample_trd_breakdown.csv` and `sample_secom_like.csv`
+(synthetic samples for checking). After redeploy, verify: upload
+`sample_trd_breakdown.csv` in Path B and confirm the autonomous
+section shows patterns, locked criteria fingerprint, recall check
+and a PASS/FAIL/INCONCLUSIVE verdict. This package is prepared only;
+deployment still needs Avdesh's explicit approval.
