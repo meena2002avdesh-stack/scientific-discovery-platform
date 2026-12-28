@@ -135,6 +135,70 @@ FAILURE_ENTRIES = [
 ]
 
 
+
+# Historical records are append-only history and are never rewritten.
+# A few early records were written in Hinglish; the dashboard shows an
+# English display translation for those exact strings and labels the
+# section as historical, while test_log.jsonl itself stays unchanged.
+HISTORICAL_DISPLAY_TRANSLATIONS = {
+    "Congestion, RCS, persistence aur derelict features se bana score (weights 0.35/0.25/0.20/0.20, pehle se tay) derelict LEO objects ko unke <5 km conjunction rate ke hisaab se rank kar sakta hai.":
+        "A score built from congestion, RCS, persistence and derelict features (weights 0.35/0.25/0.20/0.20, fixed in advance) can rank derelict LEO objects by their <5 km conjunction rate.",
+    "FAIL. 11,691 derelict LEO objects score hue, 172,681 SOCRATES conjunction rows. Enrichment 1.65x (chahiye tha 2.0x), AUC 0.496 (chahiye tha 0.65), margin +0.189 pass. Pehla score formula kamzor nikla. Weights result dekhkar nahi badle gaye. Ye dry run tha; final laptop run 27 Dec ko fresh data se hoga, criteria wahi rahenge.":
+        "FAIL. 11,691 derelict LEO objects were scored from 172,681 SOCRATES conjunction rows. Enrichment 1.65x (required 2.0x), AUC 0.496 (required 0.65), margin +0.189 PASS. The first score formula was weak. Weights were not changed after seeing the result. This was a dry run; any later run keeps the same locked criteria.",
+    "Failure Memory ka pehla record. Naya hypothesis ho to alag se pre-register karke test hoga.":
+        "The first Failure Memory record. Any new hypothesis will be pre-registered separately before testing.",
+    "Operational collision avoidance ka claim kabhi nahi":
+        "No operational collision-avoidance claim is ever made",
+    "Score ko true collision probability nahi kahenge":
+        "The score is not called a true collision probability",
+    "Free, bina registration/API key ke download; dry run Muse ki machine par asli data se hua":
+        "Free download, no registration or API key; dry run on real data",
+    "Public data; operational use ka claim nahi":
+        "Public data; no operational-use claim",
+    "Engines ek flow mein chal sakte hain aur Confidence ke labels is run ke Citation/Gap/Conflict output se bane asli claims par lagenge, demo examples par nahi.":
+        "The engines can run in one flow, and Confidence labels will be applied to real claims built from this run's Citation/Gap/Conflict output, not to demo examples.",
+    "Engines ek flow mein chal sakte hain aur Confidence ke labels is run ke Citation/Gap/Conflict/Opportunity output se bane asli claims par lagenge (har opportunity Hypothesis claim, source ke saath), demo examples par nahi.":
+        "The engines can run in one flow, and Confidence labels will be applied to real claims built from this run's Citation/Gap/Conflict/Opportunity output (every opportunity a Hypothesis claim with its source), not to demo examples.",
+    "Saare chune hue steps poore hue.":
+        "All chosen steps completed.",
+    "Chune hue steps poore hue":
+        "Chosen steps completed",
+    "Step 'confidence' par rate limit (HTTP 429) ke sanket mile. Pipeline yahi roki gayi — baaki steps chalaye nahi gaye. Free API key ya kuch der rukna iska ilaaj hai; key lena Avdesh ji ka decision hoga.":
+        "A rate limit (HTTP 429) was detected at the 'confidence' step. The pipeline stopped there; the remaining steps were not run. A free API key or waiting is the remedy; taking a key is the owner's decision.",
+    "Gap/Conflict sanket pakke nishkarsh nahi hain — review baaki hai":
+        "Gap/Conflict signals are not firm conclusions — review remains",
+    "Confidence label saboot ki sthiti hai, sachchai ki guarantee nahi":
+        "A confidence label is the state of evidence, not a guarantee of truth",
+    "Pipeline COMPLETED hona scientific discovery ka saboot nahi hai":
+        "Pipeline COMPLETED is not proof of scientific discovery",
+    "Opportunity ranking Hypothesis prastaav hai — business/willingness-to-pay unverified, ranking proof nahi hai":
+        "Opportunity ranking is a Hypothesis proposal — business/willingness-to-pay unverified, ranking is not proof",
+    "Pipeline input/output files (snapshot ke saath)":
+        "Pipeline input/output files (with snapshot)",
+    "Local files; network sirf Paper Finder/Citation Verifier steps mein":
+        "Local files; network only in the Paper Finder/Citation Verifier steps",
+    "Papers ke metadata open APIs se; register sirf padha gaya":
+        "Paper metadata from open APIs; register read only",
+    "Rate limit (HTTP 429) nahi aaya":
+        "No rate limit (HTTP 429) occurred",
+    "Record ke samay file nahi mili":
+        "File not found at record time",
+    "Register CSV badla nahi (hash ek raha)":
+        "Register CSV unchanged (same hash)",
+}
+
+
+def display_text(value):
+    """English display copy of historical record text; history is unchanged."""
+    if isinstance(value, str):
+        return HISTORICAL_DISPLAY_TRANSLATIONS.get(value, value)
+    if isinstance(value, list):
+        return [display_text(v) for v in value]
+    if isinstance(value, dict):
+        return {k: display_text(v) for k, v in value.items()}
+    return value
+
+
 def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
     """Read failure_memory.json read-only.
 
@@ -149,7 +213,7 @@ def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
         return [], f"failure_memory.json not found ({exc}) — check the path."
     except json.JSONDecodeError as exc:
         return [], f"failure_memory.json is corrupt ({exc}) — check the file."
-    failures = payload.get("failures") or []
+    failures = display_text(payload.get("failures") or [])
     note = (f"Source: {path} (read-only) · total records "
             f"{payload.get('total_records', '?')}, fail {len(failures)} · "
             f"report generated {payload.get('generated_utc', 'no date record')}")
@@ -176,7 +240,7 @@ def load_pipeline_runs(path=DEFAULT_TEST_LOG):
                     bad_lines += 1
                     continue
                 if record.get("record_type") == "pipeline_run":
-                    runs.append(record)
+                    runs.append(display_text(record))
     except OSError as exc:
         return [], f"test_log.jsonl not found ({exc}) — check the path."
     note = f"Source: {path} (read-only) · pipeline runs {len(runs)}"
@@ -204,7 +268,7 @@ def load_test_records(path=DEFAULT_TEST_LOG):
                     bad_lines += 1
                     continue
                 if record.get("record_type") != "pipeline_run":
-                    records.append(record)
+                    records.append(display_text(record))
     except OSError as exc:
         return [], f"test_log.jsonl not found ({exc}) — check the path."
     note = f"Source: {path} (read-only) · recorded tests {len(records)}"
@@ -334,7 +398,7 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
                 isinstance(entry.get("claim"), str) and entry["claim"].strip()):
             bad_entries += 1
             continue
-        claim = dict(entry)
+        claim = display_text(dict(entry))
         if report is payload:
             pass  # label/reasons are in this entry (or are not)
         elif report is not None:
@@ -342,7 +406,7 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
             if matches:
                 matched = matches.pop(0)
                 claim["label"] = matched.get("label")
-                claim["reasons"] = matched.get("reasons")
+                claim["reasons"] = display_text(matched.get("reasons"))
             else:
                 unmatched += 1
         if not isinstance(claim.get("label"), str) or not claim["label"].strip():
@@ -588,15 +652,50 @@ def problem_card(row, domain_mapping=None):
 
 def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
     st.title("Unified AI Scientific Discovery Platform")
-    st.write("Scientific problems in one place — with evidence, score, confidence and the "
-             "cheapest (₹0) test. Problem → Evidence → Gap → Hypothesis → "
-             "₹0 Test → Result (pass or fail, both recorded).")
+    st.write("**One line:** find a scientific problem, see its evidence and "
+             "confidence label, and check the cheapest (₹0) test — with every "
+             "PASS and FAIL recorded.")
+    st.write("Problem → Evidence → Existing Technology → Research Gap → "
+             "Hypothesis → ₹0 Test → Result recorded.")
+    st.write("**Who it is for:** students, researchers, engineers and "
+             "organisations who want research claims with sources and honest "
+             "confidence labels, not unsupported promises.")
     st.info("How to use: open Problems List to search a problem, Problem Detail "
             "to read its evidence and ₹0 test, Failure Memory to see recorded "
             "PASS and FAIL tests, Opportunity Ranking for focus proposals, and "
             "Confidence Claims to check how strong each claim is.")
-    st.caption("Status on 28 December 2026: first real-data pilot PASS recorded; "
-               "user proof is still pending and business demand is Unverified.")
+    st.caption("Honest status on 28 December 2026: 100 problems screened "
+               "(confidence Partial), first real-data pilot PASS recorded; "
+               "user proof is still pending and business demand is Unverified. "
+               "A score is a signal, not proof of demand or a working solution.")
+    with st.expander("Guided demo path — for a medical (MBBS) student"):
+        st.write("A 10-minute path through problems a final-year medical "
+                 "student may recognise. This is research and study support "
+                 "only — the platform does not give medical diagnosis or "
+                 "treatment advice.")
+        demo_names = [
+            "Basic Education Learning Gap",
+            "Affordable Medical Diagnosis",
+            "Lack of New Treatments for Antibiotic Resistance",
+            "Rare Disease Diagnosis Delays",
+            "Sepsis Early Identification",
+        ]
+        by_name = {r.get("display_name", ""): r for r in rows}
+        for i, name in enumerate(demo_names, start=1):
+            row = by_name.get(name)
+            if row:
+                st.write(f"{i}. **#{row.get('original_ids','')} {name}** — "
+                         f"score {score_text(row)}, confidence "
+                         f"{row.get('confidence','')}. Open Problem Detail "
+                         "and read: evidence, research gap, hypothesis, ₹0 test.")
+            else:
+                st.write(f"{i}. **{name}** — search it in Problems List.")
+        st.write("Then open **Failure Memory** to see a recorded FAIL next to "
+                 "the Semiconductor PASS records, and **Confidence Claims** "
+                 "to see why no claim is labelled Verified yet.")
+        st.caption("Useful questions while viewing: Is the evidence clear? "
+                   "Is the confidence label honest? Would this help your "
+                   "study or research workflow? What is missing?")
     scored = [r for r in rows if total_score(r) is not None]
     ready = [r for r in rows if r.get("register_status") == "Ready for review"]
     recon = [r for r in rows if is_reconstructed(r)]
@@ -651,7 +750,10 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
         st.warning("Domain mapping did not load — each card will show only the "
                    "proposed domain; no original domain was "
                    "invented.")
-    query = st.text_input("Search (name, keyword, domain or ID)", "")
+    st.caption("Search by problem name, keyword, domain or original ID. "
+               "Filters are optional — leave them empty to see everything.")
+    query = st.text_input("Search (name, keyword, domain or ID)", "",
+                          placeholder="Example: sepsis, water, 99, TRD")
     original_domains = sorted(
         {original_domain_name(r, domain_mapping) for r in rows})
     domains = sorted({r.get("proposed_domain", "") for r in rows if r.get("proposed_domain")})
@@ -692,7 +794,12 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
         out = sorted(out, key=lambda r: r.get("display_name", ""))
     else:
         out = sorted(out, key=lambda r: int(r["unique_no"]) if r.get("unique_no", "").isdigit() else 9999)
-    st.write(f"Showing {len(out)} problems.")
+    st.write(f"Showing {len(out)} of {len(rows)} problems.")
+    if not out:
+        st.warning("No problem matches this search and filter combination. "
+                   "Clear the search text or remove a filter and try again — "
+                   "no result was invented.")
+        return
     show_limit = st.selectbox(
         "Cards to show (smaller is faster on mobile)", [10, 25, 50, 100],
         index=1)
@@ -715,6 +822,9 @@ def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
     labels = [f"#{r.get('original_ids','')} — {r.get('display_name','')}" for r in rows]
     choice = st.selectbox("Choose a problem", labels)
     row = rows[labels.index(choice)]
+    st.caption("Read in order: what the problem is, what the evidence says, "
+               "what exists today, the research gap, the hypothesis, and the "
+               "₹0 test. The hypothesis is not proof.")
     st.header(row.get("display_name", ""))
     badge = name_badge(row)
     if badge:
@@ -795,6 +905,9 @@ def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
              "only **reads** the Reproducibility engine records.")
     failures, note = load_failure_memory(failure_path)
     st.caption(note)
+    st.caption("Historical records are shown with an English display "
+               "translation where an early record was written in Hinglish. "
+               "The original append-only test log itself is never rewritten.")
     if failures:
         for entry in failures:
             st.subheader(f"{entry.get('problem', '?')} — {entry.get('verdict', '?')}")
@@ -1037,6 +1150,10 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
               if (c["label"] or NO_LABEL) in selected]
     st.write(f"Showing {len(claims)} claims "
              f"(out of {len(payload['claims'])} total).")
+    if not claims:
+        st.warning("No claim matches the selected label filter. "
+                   "Select at least one label above to see claims again.")
+        return
     for index, claim in enumerate(claims, start=1):
         label = claim["label"]
         st.subheader(f"Claim {index} — "
@@ -1083,6 +1200,15 @@ def main():
     if st is None:
         raise SystemExit("Streamlit is not installed. Run: pip install -r requirements.txt")
     st.set_page_config(page_title="Scientific Discovery Platform", layout="wide")
+    st.markdown(
+        "<style>"
+        "[data-testid='stMetricValue']{font-size:1.6rem}"
+        "div[data-testid='stMarkdownContainer']{overflow-wrap:anywhere}"
+        "@media (max-width:640px){"
+        "[data-testid='stMetricValue']{font-size:1.3rem}"
+        "h1{font-size:1.7rem!important}h2{font-size:1.35rem!important}"
+        "h3{font-size:1.15rem!important}}"
+        "</style>", unsafe_allow_html=True)
     st.sidebar.title("Scientific Discovery Platform")
     st.sidebar.caption("Evidence, confidence labels and recorded tests — "
                        "read-only.")
