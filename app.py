@@ -39,6 +39,7 @@ To run (on a laptop):
 import csv
 import json
 import os
+import re
 from collections import Counter
 
 try:
@@ -199,6 +200,51 @@ def display_text(value):
     return value
 
 
+def clean_display_text(value):
+    """Remove internal filesystem paths from user-visible text."""
+    if not isinstance(value, str):
+        return value
+    text = re.sub(r"(?:[A-Za-z]:)?(?:/[^\s'\")]+)+", "recorded data", value)
+    text = re.sub(r"(?:[\w.-]+/)+[\w.-]+\.(?:jsonl?|csv|md|py|txt)", "recorded data", text)
+    return text
+
+
+def friendly_value(value):
+    """Human-readable English for raw technical values."""
+    if value is True:
+        return "Yes"
+    if value is False:
+        return "No"
+    if value is None or value == "":
+        return "No record"
+    if isinstance(value, str):
+        known = {
+            "not_run": "Not run yet",
+            "STOPPED_EARLY": "Stopped early",
+            "COMPLETED": "Completed",
+            "PASS": "PASS",
+            "FAIL": "FAIL",
+        }
+        if value in known:
+            return known[value]
+        return clean_display_text(value.replace("_", " ").strip().capitalize()
+                                  if "_" in value and " " not in value else value)
+    return value
+
+
+def friendly_label(field):
+    labels = {
+        "source_type": "Source type",
+        "citation_status": "Citation status",
+        "independent_sources": "Independent sources",
+        "data_type": "Data type",
+        "test_status": "Test status",
+        "reproduced": "Reproduced",
+        "conflicts": "Conflicts",
+    }
+    return labels.get(field, field.replace("_", " ").capitalize())
+
+
 def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
     """Read failure_memory.json read-only.
 
@@ -210,11 +256,11 @@ def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
         with open(path, encoding="utf-8") as fh:
             payload = json.load(fh)
     except OSError as exc:
-        return [], f"failure_memory.json not found ({exc}) — check the path."
+        return [], "Failure Memory data was not found — no record was invented."
     except json.JSONDecodeError as exc:
-        return [], f"failure_memory.json is corrupt ({exc}) — check the file."
+        return [], "Failure Memory data could not be read — no record was invented."
     failures = display_text(payload.get("failures") or [])
-    note = (f"Source: {path} (read-only) · total records "
+    note = (f"Source: recorded Failure Memory · total records "
             f"{payload.get('total_records', '?')}, fail {len(failures)} · "
             f"report generated {payload.get('generated_utc', 'no date record')}")
     return failures, note
@@ -242,8 +288,8 @@ def load_pipeline_runs(path=DEFAULT_TEST_LOG):
                 if record.get("record_type") == "pipeline_run":
                     runs.append(display_text(record))
     except OSError as exc:
-        return [], f"test_log.jsonl not found ({exc}) — check the path."
-    note = f"Source: {path} (read-only) · pipeline runs {len(runs)}"
+        return [], "Recorded test log was not found — no record was invented."
+    note = f"Source: recorded test log · pipeline runs {len(runs)}"
     if bad_lines:
         note += f" · {bad_lines} corrupt line(s) found, checking is necessary"
     return runs, note
@@ -270,8 +316,8 @@ def load_test_records(path=DEFAULT_TEST_LOG):
                 if record.get("record_type") != "pipeline_run":
                     records.append(display_text(record))
     except OSError as exc:
-        return [], f"test_log.jsonl not found ({exc}) — check the path."
-    note = f"Source: {path} (read-only) · recorded tests {len(records)}"
+        return [], "Recorded test log was not found — no record was invented."
+    note = f"Source: recorded test log · recorded tests {len(records)}"
     if bad_lines:
         note += f" · {bad_lines} corrupt line(s) found, checking is necessary"
     return records, note
@@ -288,14 +334,14 @@ def load_opportunities(path=DEFAULT_OPPORTUNITIES):
         with open(path, encoding="utf-8") as fh:
             payload = json.load(fh)
     except OSError as exc:
-        return None, f"opportunities.json not found ({exc}) — check the path."
+        return None, "Opportunity ranking data was not found — no ranking was invented."
     except json.JSONDecodeError as exc:
-        return None, f"opportunities.json is corrupt ({exc}) — check the file."
+        return None, "Opportunity ranking data could not be read — no ranking was invented."
     if not isinstance(payload, dict) or not isinstance(
             payload.get("opportunities"), list):
-        return None, ("opportunities.json has no 'opportunities' list — "
+        return None, ("Opportunity ranking data has no ranking list — "
                       "check the file; no ranking was invented.")
-    note = (f"Source: {path} (read-only) · ranking generated "
+    note = (f"Source: recorded opportunity ranking · ranking generated "
             f"{payload.get('generated_utc', 'no date record')} · "
             f"out of {payload.get('problems_total', '?')} total problems, "
             f"{payload.get('scored', '?')} scored, "
@@ -321,9 +367,9 @@ def _read_json(path):
         with open(path, encoding="utf-8") as fh:
             return json.load(fh), ""
     except OSError as exc:
-        return None, f"file not found ({exc}) — check the path."
+        return None, "data was not found."
     except json.JSONDecodeError as exc:
-        return None, f"file is corrupt ({exc}) — check the file."
+        return None, "data could not be read."
 
 
 def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
@@ -365,23 +411,19 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         if report_path is None:
             warnings.append(
                 "Label/reason cannot be shown: this file's name does not end "
-                "in '_claims.json', so the alongside report file was not guessed. "
-                "The claims file never contains a label — give the path of the "
-                "Confidence Engine report "
-                "(confidence_report.json).")
+                "in the expected format, so the alongside report was not guessed. "
+                "Claims are shown without labels.")
         else:
             report, error = _read_json(report_path)
             if report is None:
                 warnings.append(
-                    f"Label/reason cannot be shown: report file "
-                    f"{report_path} {error} The claims file never contains a label, "
-                    "so it is shown without a label.")
+                    "Label/reason cannot be shown: the confidence report "
+                    f"{error} Claims are shown without labels.")
             elif not isinstance(report, dict) or not isinstance(
                     report.get("results"), list):
                 warnings.append(
-                    f"Label/reason cannot be shown: report file "
-                    f"{report_path} has no 'results' list — "
-                    "check the file. Claims are shown without labels.")
+                    "Label/reason cannot be shown: the confidence report "
+                    "has no results list. Claims are shown without labels.")
                 report = None
 
     # Join report results by claim text; if the same claim appears twice,
@@ -441,9 +483,9 @@ def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         "report_note": meta.get("note"),
         "report_path": report_path if report is not None else None,
     }
-    note = (f"Source: {path} (read-only) · total claims {len(claims)} · "
+    note = (f"Source: recorded confidence claims · total claims {len(claims)} · "
             f"label/reason report: "
-            f"{normalized['report_path'] or 'not found (reason below)'} · "
+            f"{'available' if normalized['report_path'] else 'not found (reason below)'} · "
             f"report generated {normalized['checked_at_utc'] or 'no date record'}")
     return normalized, note
 
@@ -474,9 +516,8 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
         return None, f"Domain mapping {error}"
     if not isinstance(payload, dict) or not isinstance(
             payload.get("mappings"), dict) or not payload["mappings"]:
-        return None, ("domain_mapping.json has no 'mappings' dict "
-                      "— check the file; no original domain was "
-                      "invented.")
+        return None, ("Domain mapping data has no mapping list "
+                      "— no original domain was invented.")
     original_25 = payload.get("original_25_domains")
     original_25 = [d for d in original_25 if isinstance(d, str)] \
         if isinstance(original_25, list) else []
@@ -499,9 +540,8 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
             "problems_in_register": entry.get("problems_in_register"),
         }
     if not mappings:
-        return None, ("No valid entry was found in domain_mapping.json "
-                      "— check the file; no original domain was "
-                      "invented.")
+        return None, ("No valid entry was found in the domain mapping "
+                      "— no original domain was invented.")
     flagged = sorted(p for p, e in mappings.items() if e["flagged"])
     normalized = {
         "mappings": mappings,
@@ -511,9 +551,8 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
         "source_date": payload.get("source_date"),
         "mapping_note": payload.get("note"),
     }
-    note = (f"Domain mapping source: {path} (read-only; original report "
-            f"{normalized['source'] or 'no record'}, "
-            f"{normalized['source_date'] or 'no date record'}) · "
+    note = (f"Domain mapping source: recorded domain decision "
+            f"({normalized['source_date'] or 'no date record'}) · "
             f"{len(mappings)} proposed domains → original 25 domains "
             f"(primary mapping proposal) · flagged {len(flagged)}: "
             f"{', '.join(flagged) if flagged else 'none'} — "
@@ -716,9 +755,9 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
                    "The proposed domain will appear in Problems List / Problem Detail "
                    "screen.")
     else:
-        st.caption("This is the primary mapping (DOMAIN_MAPPING_DEC24.md; "
-                   "the decision on the flagged 5 was made on 24 Dec 2026 — "
-                   "DOMAIN_DECISION_SHEET_DEC24.md); the register CSV was not "
+        st.caption("This is the primary mapping; "
+                   "the decision on the flagged 5 was made on 24 Dec 2026. "
+                   "The register was not "
                    "changed. The laptop database check on 27 Dec 2026 confirmed "
                    "25 domain rows; mapping into the problems table is still "
                    "pending (Partial) — a note appears for flagged problems "
@@ -846,16 +885,14 @@ def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
         st.write(f"Proposed domain: {row.get('proposed_domain','')}")
         st.write("Original domain (of the 25, primary mapping): "
                  f"{entry.get('original_domain') or 'not in the mapping record'}")
-        st.write(f"Mapping type: {entry.get('mapping_type') or 'no record'}"
+        st.write(f"Mapping type: {friendly_value(entry.get('mapping_type'))}"
                  + (" (flagged — decision made on 24 Dec 2026; "
                       "25 domain rows confirmed on laptop 27 Dec 2026, problems-table mapping pending, Partial)"
                     if entry.get("flagged") else ""))
         if entry.get("reason"):
             st.write(f"Mapping reason: {entry['reason']}")
-        st.caption("Source: domain_mapping.json ← "
-                   "DOMAIN_MAPPING_DEC24.md (primary mapping) + "
-                   "DOMAIN_DECISION_SHEET_DEC24.md (24 Dec "
-                   "decision). The register CSV was not changed by this. "
+        st.caption("Source: recorded domain mapping and the 24 December "
+                   "domain decision. The register was not changed by this. "
                    "The laptop database check on 27 December 2026 confirmed "
                    "25 domain rows; mapping into the problems table is still "
                    "pending (Partial).")
@@ -972,7 +1009,7 @@ def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
         st.divider()
 
     st.header("Pipeline Run Records")
-    st.write("A record of every pipeline run — COMPLETED or STOPPED_EARLY. "
+    st.write("A record of every pipeline run — completed or stopped early. "
              "A pipeline stopping is not a scientific failure, so these "
              "are separate from Failure Memory.")
     runs, run_note = load_pipeline_runs(test_log_path)
@@ -980,7 +1017,7 @@ def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
     if not runs:
         st.write("There is no pipeline run record yet.")
     for run in reversed(runs):  # newest first
-        st.subheader(f"{run.get('id', '?')} — {run.get('verdict', '?')}")
+        st.subheader(f"{run.get('id', '?')} — {friendly_value(run.get('verdict'))}")
         st.write(f"**Test date:** {run.get('test_date', '?')} · "
                  f"**Recorded:** {run.get('recorded_utc', '?')}")
         st.write(f"**Problem/query:** {run.get('problem', '')}")
@@ -1016,7 +1053,7 @@ def screen_opportunities(path=DEFAULT_OPPORTUNITIES, domain_mapping=None,
     weights = payload.get("weights") or {}
     if weights:
         st.caption("Weights (proposal): " + ", ".join(
-            f"{k} {v}" for k, v in weights.items()))
+            f"{friendly_label(k)} {v}" for k, v in weights.items()))
     opportunities = sorted(payload["opportunities"],
                            key=lambda o: o.get("rank", 9999))
     st.write(f"Showing {len(opportunities)} opportunities.")
@@ -1048,10 +1085,10 @@ def screen_opportunities(path=DEFAULT_OPPORTUNITIES, domain_mapping=None,
         # Hypothesis claim and source in one place — no claim without evidence.
         st.write(f"**Hypothesis claim:** {claim.get('claim', 'No claim record.')}")
         st.write(f"**Claim source:** register row "
-                 f"`{source_ref.get('register_row', 'no record')}` · "
-                 f"independent sources: {claim.get('independent_sources', '?')} · "
-                 f"test status: {claim.get('test_status', '?')} · "
-                 f"reproduced: {claim.get('reproduced', '?')}")
+                 f"{str(source_ref.get('register_row', 'no record')).replace('master_evidence_register.csv ', 'problem ')} · "
+                 f"Independent sources: {claim.get('independent_sources', 'no record')} · "
+                 f"Test status: {friendly_value(claim.get('test_status'))} · "
+                 f"Reproduced: {friendly_value(claim.get('reproduced'))}")
         if sources:
             st.write("**Evidence sources:**")
             for src in sources:
@@ -1074,10 +1111,9 @@ def screen_opportunities(path=DEFAULT_OPPORTUNITIES, domain_mapping=None,
 def _source_ref_lines(source_ref):
     """Turn source_ref into lines, honestly — hide nothing."""
     lines = []
-    handled = {"evidence_sources"}
+    handled = {"evidence_sources", "file", "connections_file_used"}
     labels = [
         ("engine", "Engine"),
-        ("file", "Source file"),
         ("register_row", "Register row"),
         ("original_ids", "Original ID"),
         ("rank", "Rank"),
@@ -1089,13 +1125,13 @@ def _source_ref_lines(source_ref):
         ("doi", "DOI"),
         ("status", "Citation status"),
         ("registry", "Registry"),
-        ("connections_file_used", "Connections file"),
         ("gap_note", "Gap note"),
     ]
     for field, label in labels:
         value = source_ref.get(field)
         if value not in (None, ""):
-            lines.append(f"{label}: {value}")
+            shown = str(value).replace("master_evidence_register.csv ", "problem ") if field == "register_row" else friendly_value(value)
+            lines.append(f"{label}: {shown}")
             handled.add(field)
     dois = source_ref.get("dois")
     if isinstance(dois, list) and dois:
@@ -1103,7 +1139,7 @@ def _source_ref_lines(source_ref):
         handled.add("dois")
     for field, value in source_ref.items():
         if field not in handled and value not in (None, "", [], {}):
-            lines.append(f"{field}: {value}")
+            lines.append(f"{friendly_label(field)}: {friendly_value(value)}")
     return lines
 
 
@@ -1124,13 +1160,13 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
     for warning in payload["warnings"]:
         st.warning(warning)
     if payload.get("report_note"):
-        st.caption(payload["report_note"])
+        st.caption(clean_display_text(payload["report_note"]))
     if payload["inputs_used"] or payload["inputs_skipped"]:
         with st.expander("Which inputs were used, which were skipped"):
             for used in payload["inputs_used"]:
-                st.markdown(f"- Used: {used}")
+                st.markdown(f"- Used: {clean_display_text(str(used).split(':')[0].capitalize())} data")
             for skipped in payload["inputs_skipped"]:
-                st.markdown(f"- Skipped: {skipped}")
+                st.markdown(f"- Skipped: {clean_display_text(str(skipped).split(':')[0].capitalize())} data")
 
     counts = payload["counts"]
     cols = st.columns(4)
@@ -1177,7 +1213,7 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
                 ("reproduced", "reproduced"),
                 ("conflicts", "conflicts")]:
             if field in claim:
-                input_bits.append(f"{text}: {claim[field]}")
+                input_bits.append(f"{friendly_label(field)}: {friendly_value(claim[field])}")
         if input_bits:
             st.write("**Source status:** " + " · ".join(input_bits))
         source_lines = _source_ref_lines(claim["source_ref"])
@@ -1213,23 +1249,42 @@ def main():
     st.sidebar.caption("Evidence, confidence labels and recorded tests — "
                        "read-only.")
     with st.sidebar.expander("Data file settings (advanced)"):
-        csv_path = st.text_input("Register CSV path", DEFAULT_CSV)
-        failure_path = st.text_input("Failure Memory JSON path",
-                                     DEFAULT_FAILURE_MEMORY)
-        test_log_path = st.text_input("Test log JSONL path",
-                                      DEFAULT_TEST_LOG)
-        opportunities_path = st.text_input("Opportunities JSON path",
-                                           DEFAULT_OPPORTUNITIES)
-        confidence_path = st.text_input(
-            "Confidence claims JSON path", DEFAULT_CONFIDENCE_CLAIMS)
-        domain_mapping_path = st.text_input(
-            "Domain mapping JSON path", DEFAULT_DOMAIN_MAPPING)
+        csv_name = st.text_input("Register data file",
+                                 os.path.basename(DEFAULT_CSV))
+        failure_name = st.text_input("Failure Memory data file",
+                                     os.path.basename(DEFAULT_FAILURE_MEMORY))
+        test_log_name = st.text_input("Test log data file",
+                                      os.path.basename(DEFAULT_TEST_LOG))
+        opportunities_name = st.text_input(
+            "Opportunity ranking data file",
+            os.path.basename(DEFAULT_OPPORTUNITIES))
+        confidence_name = st.text_input(
+            "Confidence claims data file",
+            os.path.basename(DEFAULT_CONFIDENCE_CLAIMS))
+        domain_mapping_name = st.text_input(
+            "Domain mapping data file",
+            os.path.basename(DEFAULT_DOMAIN_MAPPING))
+        csv_path = csv_name if os.path.dirname(csv_name) else os.path.join(
+            os.path.dirname(DEFAULT_CSV), csv_name)
+        failure_path = failure_name if os.path.dirname(failure_name) else os.path.join(
+            os.path.dirname(DEFAULT_FAILURE_MEMORY), failure_name)
+        test_log_path = test_log_name if os.path.dirname(test_log_name) else os.path.join(
+            os.path.dirname(DEFAULT_TEST_LOG), test_log_name)
+        opportunities_path = opportunities_name if os.path.dirname(
+            opportunities_name) else os.path.join(
+            os.path.dirname(DEFAULT_OPPORTUNITIES), opportunities_name)
+        confidence_path = confidence_name if os.path.dirname(
+            confidence_name) else os.path.join(
+            os.path.dirname(DEFAULT_CONFIDENCE_CLAIMS), confidence_name)
+        domain_mapping_path = domain_mapping_name if os.path.dirname(
+            domain_mapping_name) else os.path.join(
+            os.path.dirname(DEFAULT_DOMAIN_MAPPING), domain_mapping_name)
     domain_mapping, domain_mapping_note = load_domain_mapping(
         domain_mapping_path)
     try:
         rows = load_rows(csv_path)
     except OSError as exc:
-        st.error(f"CSV not found: {exc}. Check the path — the dashboard only "
+        st.error("Register data was not found — the dashboard only "
                  "reads data, it does not invent it.")
         return
     screen = st.sidebar.radio(
