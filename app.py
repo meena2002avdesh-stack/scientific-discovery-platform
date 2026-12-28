@@ -60,6 +60,22 @@ try:
     import workspace_feature
 except ImportError:  # workspace module missing: screen says so honestly
     workspace_feature = None
+try:
+    import autonomous_workflow
+except ImportError:  # autonomous module missing: upload section says so
+    autonomous_workflow = None
+try:
+    import paper_finder_live
+except ImportError:  # paper finder missing: Find papers buttons say so
+    paper_finder_live = None
+try:
+    import ai_brain
+except ImportError:  # AI brain missing: explanation section says so
+    ai_brain = None
+try:
+    import cloud_workspace
+except ImportError:  # cloud module missing: workspace stays local, says so
+    cloud_workspace = None
 
 
 SCREENS = ["Home", "My Workspace", "Problems List", "Problem Detail",
@@ -1054,6 +1070,208 @@ def problem_card(row, domain_mapping=None):
     st.divider()
 
 
+CITATION_BADGE = {
+    "Verified": "🟢 Citation Verified",
+    "Mismatch": "🔴 Citation Mismatch — review needed",
+    "Not found": "🔴 Citation Not found",
+    "Unverified": "⚪ Citation Unverified",
+    "No DOI": "⚪ No DOI to check",
+}
+
+
+def _render_papers(found):
+    """Papers from the live finder, with honest source log + citation status."""
+    for line in found.get("source_log", []):
+        st.caption(line)
+    if found.get("from_cache"):
+        st.caption(f"Shown from cache ({found.get('cache_age_days', '?')} "
+                   "day(s) old). Papers do not change fast; delete the "
+                   "paper_cache folder to force a fresh search.")
+    papers = found.get("papers", [])
+    if not papers:
+        st.warning("No papers were returned. The source log above says "
+                   "why (for example a rate limit) — no paper was invented. "
+                   "Try again later.")
+        return
+    st.write(f"**{len(papers)} paper(s) found.** Ranking is a proposal "
+             "for review order, not proof of quality. Confidence: Partial "
+             "until a human reads them.")
+    for i, paper in enumerate(papers, 1):
+        st.markdown(f"**{i}. {paper.get('title','')}** "
+                    f"({paper.get('year','') or 'year unknown'})")
+        authors = paper.get("authors", "")
+        if authors:
+            st.caption(authors[:220] + ("…" if len(authors) > 220 else ""))
+        doi = paper.get("doi", "")
+        st.write(
+            f"Citations: {paper.get('citations', 0)} · "
+            f"Source: {paper.get('source_api','')} · "
+            f"DOI: {doi if doi else 'not found'} · "
+            f"{CITATION_BADGE.get(paper.get('citation_status',''), paper.get('citation_status',''))}")
+        if paper.get("citation_note"):
+            st.caption(paper["citation_note"])
+        if paper.get("url"):
+            st.markdown(f"[Open paper record]({paper['url']})")
+    st.caption(found.get("note", ""))
+
+
+def _find_papers_section(query, key_prefix):
+    """Find papers button + results, kept in session state per problem."""
+    if paper_finder_live is None:
+        st.warning("Paper finder module not found next to the dashboard. "
+                   "Copy paper_finder_live.py beside app.py and reload. "
+                   "No papers were searched.")
+        return
+    state_key = f"papers_{key_prefix}"
+    if st.button("🔎 Find papers for this problem", key=f"find_{key_prefix}"):
+        with st.spinner("Searching OpenAlex, Semantic Scholar and Europe "
+                        "PMC, then checking citations…"):
+            try:
+                st.session_state[state_key] = paper_finder_live.find_papers(
+                    query, limit=10)
+            except Exception as exc:  # honest failure, nothing invented
+                st.session_state[state_key] = {
+                    "papers": [],
+                    "source_log": [f"Paper search failed: {exc}"],
+                    "note": "No paper was invented. Try again later.",
+                }
+    found = st.session_state.get(state_key)
+    if found:
+        _render_papers(found)
+
+
+def _explanation_section(context, key_prefix):
+    """AI-brain explanation, or honest rule-based fallback. Never fake AI."""
+    if ai_brain is None:
+        st.warning("AI brain module not found next to the dashboard. "
+                   "Copy ai_brain.py beside app.py and reload.")
+        return
+    brain_status = ai_brain.status()
+    st.caption("AI brain: " + brain_status["mode"] + ". "
+               "The brain explains; the platform's locked criteria "
+               "decide PASS/FAIL.")
+    state_key = f"explain_{key_prefix}"
+    if st.button("🧠 Explain this hypothesis", key=f"explain_btn_{key_prefix}"):
+        with st.spinner("Preparing explanation…"):
+            st.session_state[state_key] = ai_brain.explain(context)
+    out = st.session_state.get(state_key)
+    if out:
+        label = ("AI explanation" if out["source"] == "ai"
+                 else "Rule-based explanation (no AI used)")
+        st.markdown(f"**{label}** · Confidence: {out['confidence']}")
+        st.write(out["text"])
+        st.caption(out["note"])
+
+
+def _render_autonomous_result(result, data):
+    """Autonomous workflow for CSV/XLSX: pattern -> locked test -> verdict.
+
+    Runs by itself on dataset upload (owner instruction 28 Dec 2026:
+    the platform should do the work, no second person needed). Result
+    is saved to the local workspace only; the official test log and
+    Failure Memory are read for recall, never written.
+    """
+    st.markdown("**Autonomous workflow — the platform tests this dataset**")
+    if autonomous_workflow is None:
+        st.warning("Autonomous workflow module not found next to the "
+                   "dashboard. Copy autonomous_workflow.py beside app.py "
+                   "and reload. No test was run.")
+        return
+    cache_key = f"autonomous_{result['sha256']}"
+    auto = st.session_state.get(cache_key)
+    if auto is None:
+        try:
+            records, _note = load_test_records()
+        except Exception:
+            records = []
+        try:
+            auto = autonomous_workflow.run_autonomous(
+                result["file_name"], data, result["extension"],
+                failure_records=records)
+        except Exception as exc:  # honest failure, nothing invented
+            st.warning(f"Autonomous workflow could not run on this "
+                       f"dataset: {exc}. No verdict was invented.")
+            return
+        st.session_state[cache_key] = auto
+        if workspace_feature is not None:
+            try:
+                _entry, created = autonomous_workflow.save_to_workspace(auto)
+                st.session_state[cache_key + "_saved"] = created
+            except OSError as exc:
+                st.warning(f"Autonomous result could not be saved to My "
+                           f"Workspace: {exc}")
+    clean = auto["clean_summary"]
+    st.write(f"Cleaning summary: **{clean['rows']} rows**, "
+             f"**{clean['columns']} columns**, "
+             f"{clean['duplicate_rows']} duplicate row(s). "
+             f"Split: {auto['split']['note']} — train "
+             f"{auto['split']['train_rows']}, holdout "
+             f"{auto['split']['holdout_rows']}.")
+    for col in clean["columns_detail"]:
+        if col["missing"] or col["constant"]:
+            st.caption(f"{col['name']} ({col['type']}): missing "
+                       f"{col['missing']} ({col['missing_percent']}%)"
+                       + (" · constant column" if col["constant"] else ""))
+    if auto.get("patterns"):
+        st.markdown("**Patterns found (training part only)**")
+        for pattern in auto["patterns"][:3]:
+            st.write(f"- {pattern['description']}")
+        st.caption("Confidence: Partial — associations in this file, "
+                   "not proof of cause.")
+    if auto.get("time_patterns"):
+        tp = auto["time_patterns"]
+        st.write(f"Time pattern ({tp['date_column']}): "
+                 f"{tp['first_date']} to {tp['last_date']}, busiest "
+                 f"weekday {tp['busiest_weekday']}, monthly trend "
+                 f"correlation {tp['trend_correlation']}.")
+        st.caption(tp["note"])
+    recall = auto.get("recall") or {}
+    if recall.get("warning"):
+        st.warning("WARNING — Failure Memory recall before this test: "
+                   "a similar recorded test already FAILed: "
+                   + "; ".join(m.get("title", m.get("id", ""))
+                               for m in recall["matched"][:3])
+                   + ". The test still ran; check Failure Memory.")
+    elif recall.get("total_recorded_fails"):
+        st.info(f"Failure Memory recall checked before the test: "
+                f"{recall['total_recorded_fails']} recorded FAIL(s), "
+                "none closely matches this hypothesis. That is not "
+                "proof the hypothesis is new.")
+    if auto.get("hypothesis"):
+        st.markdown("**Hypothesis (auto-drafted, Hypothesis label)**")
+        st.write(auto["hypothesis"])
+        st.markdown("**Locked criteria (fixed before holdout evaluation)**")
+        st.write(auto["criteria_text"])
+        st.caption(f"Criteria fingerprint SHA-256: `{auto['fingerprint']}` "
+                   f"· locked at {auto['locked_at_utc']} · dataset "
+                   f"SHA-256: `{auto['dataset_sha256']}`")
+    verdict = auto["verdict"]
+    metrics = auto.get("test_metrics") or {}
+    if verdict == "PASS":
+        st.success(f"Autonomous test verdict: **PASS** — locked criteria "
+                   f"met on the holdout. Metrics: {metrics}")
+    elif verdict == "FAIL":
+        st.error(f"Autonomous test verdict: **FAIL** — locked criteria "
+                 f"not met on the holdout. Metrics: {metrics}")
+    else:
+        st.warning(f"Autonomous test verdict: **INCONCLUSIVE** — "
+                   f"{metrics.get('reason', 'sample too small.')}")
+    st.caption("PASS means the locked criteria were met on this holdout; "
+               "it does not prove cause or general truth. Result saved "
+               "to My Workspace (local only). The official test log and "
+               "Failure Memory were not changed.")
+    _explanation_section(
+        {
+            "problem": result["file_name"],
+            "pattern": "; ".join(p["description"]
+                                 for p in auto.get("patterns", [])[:2]),
+            "hypothesis": auto.get("hypothesis", ""),
+            "criteria": auto.get("criteria_text", ""),
+            "verdict": verdict,
+        },
+        f"auto_{result['sha256'][:12]}")
+
+
 def _render_upload_result(result, data=None):
     st.success(f"File read: **{result['file_name']}** "
                f"({result['size_human']}, {result['extension']})")
@@ -1126,6 +1344,8 @@ def _render_upload_result(result, data=None):
             st.write(line)
         st.markdown("**What was left out / caution**")
         st.write(result["left_out"])
+        if data:
+            _render_autonomous_result(result, data)
     st.caption("This upload was recorded in the local uploads log with its "
                "hash, date and size. The test log and Failure Memory were "
                "not changed. On Streamlit Cloud local storage is temporary.")
@@ -1246,6 +1466,8 @@ def home_start_panels(rows, domain_mapping=None):
                           key=f"open_{row.get('unique_no','')}",
                           on_click=goto,
                           args=("Problem Detail", label))
+                _find_papers_section(row.get("display_name", ""),
+                                     f"home_{row.get('unique_no','')}")
             if len(matches) > 5:
                 st.caption(f"Showing first 5 of {len(matches)}. "
                            "Open Problems List to see all matches.")
@@ -1257,7 +1479,9 @@ def home_start_panels(rows, domain_mapping=None):
     with col_b:
         st.subheader("Path B — Upload Your File")
         st.caption("Upload your own file. Maximum size: 100 MB. "
-                   "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG.")
+                   "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG. "
+                   "A CSV/XLSX dataset is tested automatically: pattern, "
+                   "hypothesis, locked criteria, PASS/FAIL/INCONCLUSIVE.")
         if upload_feature is None:
             st.warning("Upload module not found next to the dashboard. "
                        "Copy upload_feature.py beside app.py and reload.")
@@ -1518,6 +1742,23 @@ def screen_detail(rows, domain_mapping=None, domain_mapping_note=""):
             st.markdown(f"- {src}")
     else:
         st.write("Not yet checked (Unverified).")
+    st.subheader("Find papers (live)")
+    st.caption("Searches OpenAlex, Semantic Scholar and Europe PMC now, "
+               "and checks each DOI against Crossref/DataCite. If a "
+               "source is rate-limited, it says so honestly and the "
+               "next source is tried.")
+    _find_papers_section(row.get("display_name", ""),
+                         f"detail_{row.get('unique_no','')}")
+    st.subheader("Explain the hypothesis")
+    _explanation_section(
+        {
+            "problem": row.get("display_name", ""),
+            "pattern": (row.get("scientific_evidence") or "")[:400],
+            "hypothesis": row.get("new_hypothesis", ""),
+            "criteria": (row.get("zero_rupee_mvp_test") or "")[:300],
+            "verdict": "",
+        },
+        f"detail_{row.get('unique_no','')}")
     st.subheader("Seven criteria")
     for field, label in CRITERIA:
         raw = (row.get(field) or "").strip()
@@ -1832,20 +2073,153 @@ def screen_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
         st.divider()
 
 
+def _cloud_configure_from_secrets():
+    """Pass Streamlit Secrets (SUPABASE_URL / SUPABASE_ANON_KEY) to the
+    cloud module in memory. Keys never appear in code, GitHub or chat.
+    On a laptop the same names can be set as environment variables."""
+    if cloud_workspace is None:
+        return False
+    url = key = None
+    try:
+        url = st.secrets.get("SUPABASE_URL")
+        key = st.secrets.get("SUPABASE_ANON_KEY")
+    except Exception:
+        url = key = None
+    return cloud_workspace.configure(url, key)
+
+
+def _render_cloud_signin(local_data):
+    """Optional Supabase sign-in + cloud workspace. Local workspace below
+    keeps working whether or not cloud is configured or signed in."""
+    st.subheader("Cloud account (optional)")
+    if cloud_workspace is None:
+        st.info("Cloud module not found next to the dashboard. "
+                "Copy cloud_workspace.py beside app.py and reload. "
+                "Local workspace below still works.")
+        return
+    _cloud_configure_from_secrets()
+    status = cloud_workspace.status()
+    if not status["configured"]:
+        st.info(status["label"])
+        return
+    session = st.session_state.get("cloud_session")
+    if not session:
+        st.write("Sign in to see the same My Workspace on phone and "
+                 "laptop. Your password goes only to Supabase Auth over "
+                 "HTTPS; it is never stored by this platform.")
+        email = st.text_input("Email", key="cloud_email",
+                              placeholder="you@example.com")
+        password = st.text_input("Password", key="cloud_password",
+                                 type="password")
+        col1, col2, col3 = st.columns(3)
+        with col1:
+            if st.button("Sign in", key="cloud_signin"):
+                try:
+                    st.session_state["cloud_session"] = \
+                        cloud_workspace.sign_in(email, password)
+                    st.success("Signed in. Your cloud workspace is below.")
+                    st.rerun()
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        with col2:
+            if st.button("Create account", key="cloud_signup"):
+                try:
+                    result = cloud_workspace.sign_up(email, password)
+                    if result.get("needs_email_confirmation"):
+                        st.info(result["message"])
+                    else:
+                        st.session_state["cloud_session"] = result
+                        st.success("Account created and signed in.")
+                        st.rerun()
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        with col3:
+            if st.button("Forgot password", key="cloud_reset"):
+                try:
+                    st.info(cloud_workspace.request_password_reset(email))
+                except cloud_workspace.CloudError as exc:
+                    st.error(str(exc))
+        st.caption("New password must be at least 10 characters. "
+                   "Forgot password emails you a reset link from Supabase.")
+        return
+    st.success(f"Signed in as **{session.get('email', '')}**. This cloud "
+               "workspace is yours only (Row Level Security: other users "
+               "cannot see your rows).")
+    if st.button("Sign out", key="cloud_signout"):
+        cloud_workspace.sign_out(session)
+        st.session_state.pop("cloud_session", None)
+        st.rerun()
+    if st.button("Import this device's local workspace into my account",
+                 key="cloud_import"):
+        try:
+            counts = cloud_workspace.import_local_workspace(session,
+                                                            local_data)
+            st.success(f"Import sent: {counts['problems']} problem(s), "
+                       f"{counts['evidence']} evidence item(s), "
+                       f"{counts['tests']} test(s), "
+                       f"{counts['skipped']} skipped. {counts['note']}")
+        except cloud_workspace.CloudError as exc:
+            st.error(str(exc))
+    try:
+        problems = cloud_workspace.list_problems(session)
+        evidence = cloud_workspace.list_evidence(session)
+        tests = cloud_workspace.list_tests(session)
+    except cloud_workspace.CloudError as exc:
+        st.error(str(exc))
+        return
+    st.write(f"**Cloud problems: {len(problems)}**")
+    for entry in problems[:20]:
+        st.write(f"- **{entry.get('title', '')}** — "
+                 f"{entry.get('description') or ''}")
+        st.caption(f"Confidence: {entry.get('confidence', 'Hypothesis')} · "
+                   f"Added: {entry.get('created_at', '')}")
+    with st.expander("Add a problem to cloud workspace"):
+        c_title = st.text_input("Problem title", key="cloud_p_title")
+        c_desc = st.text_area("Problem description", key="cloud_p_desc")
+        if st.button("Save problem to cloud", key="cloud_add_problem"):
+            try:
+                cloud_workspace.add_problem(session, c_title, c_desc)
+                st.success("Problem saved to your cloud workspace. "
+                           "Reload to see it above.")
+            except cloud_workspace.CloudError as exc:
+                st.error(str(exc))
+    st.write(f"**Cloud evidence: {len(evidence)}**")
+    for entry in evidence[:20]:
+        st.write(f"- **{entry.get('title') or entry.get('file_name', '')}**")
+        st.caption(f"SHA-256: `{entry.get('sha256') or ''}` · "
+                   f"Confidence: {entry.get('confidence', 'Partial')} — "
+                   "saving does not verify it.")
+    st.write(f"**Cloud tests and results: {len(tests)}**")
+    st.caption("Personal workspace records only. Official records live "
+               "in Failure Memory.")
+    for entry in tests[:20]:
+        st.write(f"- **{entry.get('problem', '')}** — "
+                 f"**{entry.get('verdict', '')}**")
+        st.caption(f"Hypothesis: {entry.get('hypothesis', '')} · "
+                   f"Locked criteria: {entry.get('locked_criteria', '')}")
+    st.divider()
+
+
 def screen_workspace():
     st.title("My Workspace")
-    st.write("Your own space on this computer: your problems, uploads, "
-             "evidence, tests and results.")
-    st.warning("Local workspace only — this is **not** a cloud account. "
-               "There is no password and no login security. On your own "
-               "laptop your data stays in the workspace_data folder. On "
-               "Streamlit Cloud local storage is temporary and can be "
-               "lost on restart. Do not store private or patient data here.")
+    st.write("Your own space: your problems, uploads, evidence, tests "
+             "and results. Sign in (optional) for the same workspace on "
+             "phone and laptop, or use the local workspace on this "
+             "computer without any account.")
     if workspace_feature is None:
         st.error("Workspace module not found next to the dashboard. "
                  "Copy workspace_feature.py beside app.py and reload.")
         return
     data = workspace_feature.load_workspace()
+    _render_cloud_signin(data)
+    st.subheader("Local workspace (this computer/browser)")
+    st.warning("The local workspace below is **not** a cloud account. "
+               "There is no password and no login security for it. On "
+               "your own laptop its data stays in the workspace_data "
+               "folder. On Streamlit Cloud local storage is temporary "
+               "and can be lost on restart. Do not store private or "
+               "patient data here. Use the cloud account above for "
+               "workspace data you want on every device.")
     name = st.text_input("Your name (only shown here, no password)",
                          data.get("user_name", ""), key="ws_name",
                          placeholder="Example: your name")
@@ -1955,7 +2329,17 @@ def screen_help():
         "4. **Record the result:** save PASS, FAIL or INCONCLUSIVE "
         "honestly in My Workspace. **Failure Memory** shows official "
         "recorded tests; **Confidence Claims** shows how strong each "
-        "claim is.\n")
+        "claim is.\n"
+        "5. **Find papers:** on a search result or Problem Detail, tap "
+        "**Find papers**. The platform searches OpenAlex, Semantic "
+        "Scholar and Europe PMC live and checks each DOI "
+        "(Verified / Mismatch / Not found / Unverified). A rate limit "
+        "is shown honestly; results are cached for 7 days.\n"
+        "6. **Explain:** tap **Explain this hypothesis**. If an AI key "
+        "is set in the environment, the AI brain explains; otherwise a "
+        "rule-based explanation is shown and labelled as such — it "
+        "never pretends to be AI. The brain explains; the platform's "
+        "locked criteria decide PASS/FAIL.\n")
     st.markdown(
         "### Confidence labels — what they mean\n"
         "- 🟢 **Verified** — confirmed by reliable sources.\n"

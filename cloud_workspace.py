@@ -55,14 +55,24 @@ class CloudNotConfigured(CloudError):
     """SUPABASE_URL / SUPABASE_ANON_KEY missing: local workspace only."""
 
 
+def _clean_config_value(value):
+    """Trim whitespace and accidental surrounding quotes from config."""
+    value = (value or "").strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
+        value = value[1:-1].strip()
+    return value
+
+
 def configure(url=None, anon_key=None):
     """Set config in memory (app.py passes Streamlit Secrets values here).
 
     Environment variables remain the source of truth when arguments are
     None. Returns True when both values are present. Never returns the key.
     """
-    _config["url"] = (url or os.environ.get("SUPABASE_URL") or "").strip().rstrip("/") or None
-    _config["anon_key"] = (anon_key or os.environ.get("SUPABASE_ANON_KEY") or "").strip() or None
+    _config["url"] = _clean_config_value(
+        url or os.environ.get("SUPABASE_URL")).rstrip("/") or None
+    _config["anon_key"] = _clean_config_value(
+        anon_key or os.environ.get("SUPABASE_ANON_KEY")) or None
     _config["loaded"] = True
     return bool(_config["url"] and _config["anon_key"])
 
@@ -110,7 +120,13 @@ def _http(method, path, body=None, access_token=None, extra_headers=None):
     headers = {"apikey": _config["anon_key"],
                "Content-Type": "application/json"}
     if access_token:
+        # A signed-in user's JWT is the only Bearer token sent with a new
+        # sb_publishable_ key; that key itself belongs only in `apikey`.
         headers["Authorization"] = "Bearer " + access_token
+    elif not _config["anon_key"].startswith("sb_publishable_"):
+        # Legacy anon keys are JWTs and Supabase also accepts/expects them
+        # as the anonymous Bearer token on unauthenticated Auth calls.
+        headers["Authorization"] = "Bearer " + _config["anon_key"]
     if extra_headers:
         headers.update(extra_headers)
     payload = json.dumps(body).encode("utf-8") if body is not None else None
