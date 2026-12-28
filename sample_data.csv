@@ -1,0 +1,4 @@
+sensor_a,sensor_b,label
+1.2,3.4,pass
+2.1,,fail
+1.8,2.9,pass

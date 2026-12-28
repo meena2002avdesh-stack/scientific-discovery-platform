@@ -1,0 +1,1 @@
+Semiconductor defects remain unclear in modern fabs and future work is needed. A model retrained on recent data may predict defects better than a static model. Reference DOI 10.24432/C54305 describes the SECOM dataset used for testing.
