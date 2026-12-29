@@ -1,6 +1,8 @@
-# Live Deploy Package — GitHub / Streamlit Cloud Upload Steps
+# ProblemVerdict — Live Deploy Package (GitHub / Streamlit Cloud Upload Steps)
 
-Prepared 28 December 2026. **Not deployed yet.** Upload only after
+Tagline: Problem → Evidence → Hypothesis → Test
+
+Prepared 28 December 2026; renamed to ProblemVerdict 29 December 2026. **Not deployed yet.** Upload only after
 Avdesh's explicit approval.
 
 ## What is in this package (flat layout, repository root)

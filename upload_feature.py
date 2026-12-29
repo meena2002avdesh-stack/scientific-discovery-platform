@@ -44,6 +44,13 @@ from datetime import datetime, timezone
 from xml.etree import ElementTree
 
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MB, owner's decision 28 Dec 2026
+# Large-file safety limits (29 Dec 2026, after a 73 MB PPTX upload):
+# slide text is read, media parts are never decompressed, and extracted
+# text is capped so one huge file cannot hang the page on every rerun.
+MAX_SLIDES_READ = 500
+MAX_SLIDE_XML_BYTES = 8 * 1024 * 1024
+MAX_EXTRACTED_CHARS = 1_500_000
+MAX_STORED_COPY_BYTES = 20 * 1024 * 1024  # bigger uploads: log only, no copy
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".pptx", ".txt", ".md", ".csv",
                       ".xlsx", ".json", ".jpg", ".jpeg", ".png"}
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -88,12 +95,15 @@ def check_upload(name, data):
 
 
 def record_upload(name, data, ext, summary, log_path=UPLOADS_LOG,
-                  save_file=True):
+                  save_file=True, digest=None):
     """Append one entry to the local uploads log and keep a local copy.
 
     Never writes to the test log or Failure Memory. Returns the entry.
     """
-    digest = sha256_hex(data)
+    # Reuse the hash from analyse_upload when given: hashing a large
+    # file twice is wasted time.
+    if digest is None:
+        digest = sha256_hex(data)
     entry = {
         "uploaded_at_utc": datetime.now(timezone.utc).isoformat(),
         "file_name": os.path.basename(name or "upload"),
@@ -106,6 +116,13 @@ def record_upload(name, data, ext, summary, log_path=UPLOADS_LOG,
                 "Failure Memory and the test log are not written here.",
     }
     os.makedirs(os.path.dirname(log_path), exist_ok=True)
+    if save_file and len(data) > MAX_STORED_COPY_BYTES:
+        # A second full copy of a very large file on temporary cloud
+        # disk is slow and wasteful; the log entry (hash/size) is kept.
+        entry["stored_as"] = None
+        entry["note"] += (" File copy not stored because the file is "
+                          "larger than 20 MB.")
+        save_file = False
     if save_file:
         files_dir = os.path.join(os.path.dirname(log_path), "files")
         os.makedirs(files_dir, exist_ok=True)
@@ -259,7 +276,9 @@ def extract_docx(data):
                     "This DOCX file has no readable document part. "
                     "Nothing was read.")
             root = ElementTree.fromstring(zf.read("word/document.xml"))
-    except zipfile.BadZipFile:
+    except UploadRefused:
+        raise
+    except Exception:
         raise UploadRefused(
             "This file is not a readable DOCX file. Nothing was read.")
     paragraphs = []
@@ -272,27 +291,91 @@ def extract_docx(data):
     return paragraphs
 
 
-def extract_pptx(data):
-    """Return list of slide texts (one string per slide)."""
+def extract_pptx_detailed(data):
+    """Return (slide_texts, info). Media parts are never decompressed,
+    so an image-heavy 70 MB PPTX reads only its small slide XML parts.
+    Broken/oversized slides are skipped and counted, not fatal, unless
+    no slide at all can be read."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as zf:
-            names = [n for n in zf.namelist()
+            infos = {i.filename: i for i in zf.infolist()}
+            names = [n for n in infos
                      if re.match(r"ppt/slides/slide\d+\.xml$", n)]
             if not names:
                 raise UploadRefused(
                     "No slides were found in this PPTX file. "
                     "Nothing was read.")
             names.sort(key=lambda n: int(re.search(r"(\d+)", n).group(1)))
-            slides = []
-            for name in names:
-                root = ElementTree.fromstring(zf.read(name))
+            media_count = sum(1 for n in infos
+                              if n.startswith("ppt/media/"))
+            slides, skipped, chars = [], 0, 0
+            for name in names[:MAX_SLIDES_READ]:
+                if infos[name].file_size > MAX_SLIDE_XML_BYTES:
+                    # Very large slide (huge table/text): pull text
+                    # nodes with a light scan instead of building a
+                    # big XML tree, capped by MAX_EXTRACTED_CHARS.
+                    try:
+                        raw = zf.read(name)[:32 * 1024 * 1024]
+                        pieces = [p.decode("utf-8", "replace").strip()
+                                  for p in re.findall(
+                                      rb"<a:t[^>]*>([^<]*)</a:t>", raw)]
+                        text = " ".join(p for p in pieces if p)
+                    except Exception:
+                        text = ""
+                    if not text:
+                        skipped += 1
+                        slides.append("")
+                        continue
+                    if chars + len(text) > MAX_EXTRACTED_CHARS:
+                        text = text[:max(0, MAX_EXTRACTED_CHARS - chars)]
+                    chars += len(text)
+                    slides.append(text)
+                    if chars >= MAX_EXTRACTED_CHARS:
+                        break
+                    continue
+                try:
+                    root = ElementTree.fromstring(zf.read(name))
+                except Exception:
+                    # ParseError, unsupported compression, encrypted
+                    # part, etc.: skip this slide honestly.
+                    skipped += 1
+                    slides.append("")
+                    continue
                 pieces = [t.strip() for t in _xml_texts(root, "t")
                           if t.strip()]
-                slides.append(" ".join(pieces))
-            return slides
-    except zipfile.BadZipFile:
+                text = " ".join(pieces)
+                if chars + len(text) > MAX_EXTRACTED_CHARS:
+                    text = text[:max(0, MAX_EXTRACTED_CHARS - chars)]
+                chars += len(text)
+                slides.append(text)
+                if chars >= MAX_EXTRACTED_CHARS:
+                    break
+            info = {
+                "slides_total": len(names),
+                "slides_read": len(slides),
+                "slides_skipped": skipped,
+                "media_count": media_count,
+                "text_truncated": chars >= MAX_EXTRACTED_CHARS,
+            }
+            if skipped and not any(slides):
+                raise UploadRefused(
+                    "No slide text could be read from this PPTX file "
+                    f"({skipped} slide(s) were broken, encrypted or too "
+                    "large to read). Nothing was invented. Please try "
+                    "saving the presentation again, or upload a PDF "
+                    "export of it.")
+            return slides, info
+    except UploadRefused:
+        raise
+    except Exception:
         raise UploadRefused(
-            "This file is not a readable PPTX file. Nothing was read.")
+            "This file is not a readable PPTX file. Nothing was read. "
+            "Please check the file, or upload a PDF export of it.")
+
+
+def extract_pptx(data):
+    """Return list of slide texts (one string per slide)."""
+    return extract_pptx_detailed(data)[0]
 
 
 def _paragraphs_to_text(paragraphs):
@@ -359,12 +442,25 @@ def analyse_document(name, data, ext):
         extra_left_out = ("Images, charts, headers, footers and "
                           "formatting inside the DOCX were left out. ")
     elif ext == ".pptx":
-        slide_texts = extract_pptx(data)
-        slides = len(slide_texts)
+        slide_texts, pptx_info = extract_pptx_detailed(data)
+        slides = pptx_info["slides_total"]
         text = _paragraphs_to_text([t for t in slide_texts if t])
         method = "built-in PPTX reader (slide text)"
-        extra_left_out = ("Images, charts, animations and speaker notes "
-                          "inside the PPTX were left out. ")
+        extra_left_out = (
+            f"{pptx_info['media_count']} image/media part(s), charts, "
+            "animations and speaker notes inside the PPTX were left "
+            "out; text inside images is not read (no OCR). ")
+        if pptx_info["slides_read"] < slides:
+            extra_left_out += (
+                f"Only the first {pptx_info['slides_read']} of {slides} "
+                "slides were read. ")
+        if pptx_info["slides_skipped"]:
+            extra_left_out += (
+                f"{pptx_info['slides_skipped']} slide(s) could not be "
+                "read and were skipped. ")
+        if pptx_info["text_truncated"]:
+            extra_left_out += ("Slide text was very large and was "
+                               "capped for reading. ")
     elif ext == ".md":
         raw = data.decode("utf-8", "replace")
         headings = len(re.findall(r"^\s{0,3}#{1,6}\s", raw, re.M))
@@ -373,6 +469,10 @@ def analyse_document(name, data, ext):
     else:
         text = data.decode("utf-8", "replace")
         method = "plain text"
+    if len(text) > MAX_EXTRACTED_CHARS:
+        text = text[:MAX_EXTRACTED_CHARS]
+        extra_left_out += ("Extracted text was very large and only the "
+                           "first part was read. ")
     notes, left_out = evidence_lines(text)
     word_count = len(re.findall(r"\S+", text))
     if pages:

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MVP Dashboard — Unified AI Scientific Discovery Platform.
+"""ProblemVerdict — Problem → Evidence → Hypothesis → Test.
 
 Streamlit app, read-only: it reads master_evidence_register.csv and never changes it.
 6 screens: Home, Problems List, Problem Detail, Failure Memory,
@@ -41,7 +41,9 @@ import difflib
 import json
 import os
 import re
+import time
 from collections import Counter
+from functools import lru_cache
 
 try:
     import streamlit as st
@@ -471,7 +473,7 @@ def friendly_label(field):
     return labels.get(field, field.replace("_", " ").capitalize())
 
 
-def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
+def _load_failure_memory_uncached(path=DEFAULT_FAILURE_MEMORY):
     """Read failure_memory.json read-only.
 
     Returns (failures, note): failures is a list, and the note honestly states
@@ -492,7 +494,7 @@ def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
     return failures, note
 
 
-def load_pipeline_runs(path=DEFAULT_TEST_LOG):
+def _load_pipeline_runs_uncached(path=DEFAULT_TEST_LOG):
     """Read only pipeline_run records from test_log.jsonl, read-only.
 
     Returns (runs, note). A pipeline stopping is not a scientific failure,
@@ -521,7 +523,7 @@ def load_pipeline_runs(path=DEFAULT_TEST_LOG):
     return runs, note
 
 
-def load_test_records(path=DEFAULT_TEST_LOG):
+def _load_test_records_uncached(path=DEFAULT_TEST_LOG):
     """Read recorded test results (PASS and FAIL) from test_log.jsonl.
 
     Pipeline runs are excluded here because they have their own section.
@@ -549,7 +551,7 @@ def load_test_records(path=DEFAULT_TEST_LOG):
     return records, note
 
 
-def load_opportunities(path=DEFAULT_OPPORTUNITIES):
+def _load_opportunities_uncached(path=DEFAULT_OPPORTUNITIES):
     """Read opportunities.json read-only.
 
     Returns (payload, note): payload is the full dict or None. If the file is
@@ -599,7 +601,7 @@ def _read_json(path):
         return None, "data could not be read."
 
 
-def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
+def _load_confidence_claims_uncached(path=DEFAULT_CONFIDENCE_CLAIMS):
     """Read confidence claims read-only, with label/reason.
 
     Returns (payload, note): payload is a normalized dict or None.
@@ -723,7 +725,7 @@ _ROW_KEEP_EXACT = {"unique_no", "original_ids", "display_name",
                    "register_status"}
 
 
-def load_rows(path=DEFAULT_CSV):
+def _load_rows_uncached(path=DEFAULT_CSV):
     """Read the register CSV read-only. Return the list of rows.
 
     Descriptive text is display-cleaned in the loaded copy only
@@ -739,7 +741,7 @@ def load_rows(path=DEFAULT_CSV):
     return rows
 
 
-def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
+def _load_domain_mapping_uncached(path=DEFAULT_DOMAIN_MAPPING):
     """Read domain_mapping.json read-only (primary mapping proposal).
 
     Returns (payload, note): payload is a normalized dict or None.
@@ -806,6 +808,73 @@ def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
     if bad_entries:
         note += f" · {bad_entries} corrupt entr(ies) skipped; checking is necessary"
     return normalized, note
+
+
+
+# --- Performance cache (29 Dec 2026) -------------------------------------
+# Streamlit reruns the whole script on every click/keystroke. Without a
+# cache, the register CSV (336 KB, display-cleaning every field) and the
+# JSON data files were re-read and re-parsed on every rerun, which made
+# the site feel slow and refreshes heavy. Loaders below are cached by
+# file path + modification time + size, so a changed file is re-read and
+# an unchanged file is served from memory. Data is never altered.
+_FILE_CACHE = {}
+
+
+def _file_stamp(path):
+    try:
+        info = os.stat(path)
+        return (info.st_mtime_ns, info.st_size)
+    except OSError:
+        return None
+
+
+def _cached_load(name, path, loader):
+    stamp = _file_stamp(path)
+    if stamp is None:
+        return loader(path)  # missing file: honest note, never cached
+    key = (name, os.path.abspath(path), stamp)
+    if key not in _FILE_CACHE:
+        if len(_FILE_CACHE) > 32:
+            _FILE_CACHE.clear()
+        _FILE_CACHE[key] = loader(path)
+    return _FILE_CACHE[key]
+
+
+def load_failure_memory(path=DEFAULT_FAILURE_MEMORY):
+    return _cached_load("failure", path, _load_failure_memory_uncached)
+
+
+def load_pipeline_runs(path=DEFAULT_TEST_LOG):
+    return _cached_load("pipeline", path, _load_pipeline_runs_uncached)
+
+
+def load_test_records(path=DEFAULT_TEST_LOG):
+    return _cached_load("tests", path, _load_test_records_uncached)
+
+
+def load_opportunities(path=DEFAULT_OPPORTUNITIES):
+    return _cached_load("opportunities", path, _load_opportunities_uncached)
+
+
+def load_confidence_claims(path=DEFAULT_CONFIDENCE_CLAIMS):
+    # The joined label/reason also depends on the alongside report file.
+    report = _confidence_report_path(path)
+    stamp = (_file_stamp(path), _file_stamp(report) if report else None)
+    if stamp[0] is None:
+        return _load_confidence_claims_uncached(path)
+    key = ("confidence", os.path.abspath(path), stamp)
+    if key not in _FILE_CACHE:
+        _FILE_CACHE[key] = _load_confidence_claims_uncached(path)
+    return _FILE_CACHE[key]
+
+
+def load_rows(path=DEFAULT_CSV):
+    return _cached_load("rows", path, _load_rows_uncached)
+
+
+def load_domain_mapping(path=DEFAULT_DOMAIN_MAPPING):
+    return _cached_load("domains", path, _load_domain_mapping_uncached)
 
 
 def domain_entry(row, domain_mapping):
@@ -926,6 +995,7 @@ def _token_variants(token):
     return variants
 
 
+@lru_cache(maxsize=200000)
 def _token_match_quality(query_token, field_token):
     """1.0 exact, lower for prefix/fuzzy, 0.0 for no match."""
     if query_token == field_token:
@@ -957,6 +1027,44 @@ def _token_match_quality(query_token, field_token):
     return best if best >= threshold else 0.0
 
 
+
+_SEARCH_INDEX_CACHE = {}
+
+
+def _search_index(rows, domain_mapping=None):
+    """Tokenised search fields per row, built once and reused.
+
+    Keyed by the identity of the (cached) rows list, so a reloaded
+    register builds a fresh index and an unchanged one is reused on
+    every rerun/keystroke instead of re-tokenising all evidence text.
+    Tokens are grouped by first letter for fast fuzzy matching.
+    """
+    key = (id(rows), len(rows), id(domain_mapping))
+    cached = _SEARCH_INDEX_CACHE.get(key)
+    if cached is not None and cached[0] is rows:
+        return cached[1]
+    index = []
+    for row in rows:
+        field_tokens = []
+        for field, weight in SEARCH_FIELDS:
+            tokens = set(_search_tokens(row.get(field, "")))
+            if tokens:
+                grouped = {}
+                for token in tokens:
+                    grouped.setdefault(token[0], []).append(token)
+                field_tokens.append((weight, grouped))
+        entry = domain_entry(row, domain_mapping)
+        if entry and entry.get("original_domain"):
+            grouped = {}
+            for token in set(_search_tokens(entry["original_domain"])):
+                grouped.setdefault(token[0], []).append(token)
+            field_tokens.append((3.0, grouped))
+        index.append((row, field_tokens))
+    _SEARCH_INDEX_CACHE.clear()
+    _SEARCH_INDEX_CACHE[key] = (rows, index)
+    return index
+
+
 def search_problems(rows, query, domain_mapping=None):
     """Ranked fuzzy search over the register rows (read-only).
 
@@ -972,16 +1080,8 @@ def search_problems(rows, query, domain_mapping=None):
     if not query_tokens:
         return []
     results = []
-    for row in rows:
-        field_tokens = []
-        for field, weight in SEARCH_FIELDS:
-            tokens = set(_search_tokens(row.get(field, "")))
-            if tokens:
-                field_tokens.append((weight, tokens))
-        entry = domain_entry(row, domain_mapping)
-        if entry and entry.get("original_domain"):
-            field_tokens.append(
-                (3.0, set(_search_tokens(entry["original_domain"]))))
+    index = _search_index(rows, domain_mapping)
+    for row, field_tokens in index:
         matched_words = []
         search_score = 0.0
         for q_token in query_tokens:
@@ -999,7 +1099,10 @@ def search_problems(rows, query, domain_mapping=None):
                         matched_words.append(q_token)
                 continue
             for weight, tokens in field_tokens:
-                for f_token in tokens:
+                # Only tokens starting with the same letter can match
+                # (exact, prefix, stem or fuzzy spelling), so the rest
+                # of the evidence vocabulary is skipped.
+                for f_token in tokens.get(q_token[0], ()):
                     quality = _token_match_quality(q_token, f_token)
                     if quality and quality * weight > best_weighted:
                         best_quality = quality
@@ -1067,6 +1170,9 @@ def problem_card(row, domain_mapping=None):
     st.write(f"Dataset: {dataset if dataset else 'Not yet checked (Unverified).'}")
     sources = [s.strip() for s in (row.get("evidence_sources") or "").split(";") if s.strip()]
     st.write(f"Sources: {len(sources)}" if sources else "Sources: none yet.")
+    label = f"#{row.get('original_ids','')} — {row.get('display_name','')}"
+    st.button("Open detail", key=f"card_open_{row.get('unique_no','')}",
+              on_click=goto, args=("Problem Detail", label))
     st.divider()
 
 
@@ -1084,9 +1190,8 @@ def _render_papers(found):
     for line in found.get("source_log", []):
         st.caption(line)
     if found.get("from_cache"):
-        st.caption(f"Shown from cache ({found.get('cache_age_days', '?')} "
-                   "day(s) old). Papers do not change fast; delete the "
-                   "paper_cache folder to force a fresh search.")
+        st.caption(f"Shown from a saved search ({found.get('cache_age_days', '?')} "
+                   "day(s) old), so it opened faster.")
     papers = found.get("papers", [])
     if not papers:
         st.warning("No papers were returned. The source log above says "
@@ -1118,9 +1223,8 @@ def _render_papers(found):
 def _find_papers_section(query, key_prefix):
     """Find papers button + results, kept in session state per problem."""
     if paper_finder_live is None:
-        st.warning("Paper finder module not found next to the dashboard. "
-                   "Copy paper_finder_live.py beside app.py and reload. "
-                   "No papers were searched.")
+        st.warning("Paper search is temporarily unavailable. "
+                   "No papers were searched; please try again later.")
         return
     state_key = f"papers_{key_prefix}"
     if st.button("🔎 Find papers for this problem", key=f"find_{key_prefix}"):
@@ -1143,8 +1247,8 @@ def _find_papers_section(query, key_prefix):
 def _explanation_section(context, key_prefix):
     """AI-brain explanation, or honest rule-based fallback. Never fake AI."""
     if ai_brain is None:
-        st.warning("AI brain module not found next to the dashboard. "
-                   "Copy ai_brain.py beside app.py and reload.")
+        st.warning("Explanations are temporarily unavailable. "
+                   "The hypothesis and locked criteria above are unchanged.")
         return
     brain_status = ai_brain.status()
     st.caption("AI brain: " + brain_status["mode"] + ". "
@@ -1173,9 +1277,9 @@ def _render_autonomous_result(result, data):
     """
     st.markdown("**Autonomous workflow — the platform tests this dataset**")
     if autonomous_workflow is None:
-        st.warning("Autonomous workflow module not found next to the "
-                   "dashboard. Copy autonomous_workflow.py beside app.py "
-                   "and reload. No test was run.")
+        st.warning("Automatic dataset testing is temporarily unavailable. "
+                   "Your file was read, but no test was run and no "
+                   "verdict was invented.")
         return
     cache_key = f"autonomous_{result['sha256']}"
     auto = st.session_state.get(cache_key)
@@ -1272,10 +1376,94 @@ def _render_autonomous_result(result, data):
         f"auto_{result['sha256'][:12]}")
 
 
-def _render_upload_result(result, data=None):
+
+def _upload_search_query(result):
+    """Search words from an uploaded file: name, evidence, columns.
+
+    File-name words come first and short acronyms are kept, so an
+    image-heavy file with little readable text (for example
+    "TRD OHE.pptx") still searches for "trd ohe" instead of nothing.
+    """
+    stop = {"the","and","for","with","from","this","that","file","pdf",
+            "pptx","docx","data","unknown","limitation","research",
+            "needed","because","every"}
+    name_words = []
+    stem = re.sub(r"\.[a-z0-9]+$", "", result.get("file_name", "").lower())
+    for word in re.findall(r"[a-z][a-z0-9-]{1,}", stem):
+        if word not in stop and word not in name_words:
+            name_words.append(word)
+    parts = [n.get("text", "") for n in result.get("notes", [])[:4]]
+    parts += [g.get("text", "") for g in result.get("gap_signals", [])[:2]]
+    parts += [c.get("name", "") for c in result.get("column_stats", [])]
+    counts = {}
+    for word in re.findall(r"[a-z][a-z-]{3,}", " ".join(parts).lower()):
+        if word not in stop:
+            counts[word] = counts.get(word, 0) + 1
+    ranked = sorted(counts, key=lambda w: (-counts[w], w))
+    words = name_words[:3] + [w for w in ranked if w not in name_words]
+    return " ".join(words[:6])
+
+
+def _render_upload_search(result, rows, domain_mapping=None):
+    """After upload: search related problems + papers (Path B search)."""
+    st.markdown("#### Step 2 — Search related problems and papers")
+    key = result["sha256"][:12]
+    default_query = _upload_search_query(result)
+    query = st.text_input(
+        "Search words from your file (change them if needed)",
+        value=default_query, key=f"upload_search_{key}",
+        placeholder="Example: climate farmer crop")
+    if not query.strip():
+        st.warning("No readable words were found in this file, so no "
+                   "search could be made. Type search words above, or "
+                   "upload a text version. Scanned or image-only files "
+                   "need OCR, which this version does not do. "
+                   "Nothing was invented.")
+        return
+    if rows:
+        found = search_problems(rows, query, domain_mapping)
+        best = (found[0]["row"].get("display_name", "")
+                if found else "none")
+        st.info(f"**What we found:** {len(found)} related problem(s) "
+                f"in the 100-problem register. Best match first: "
+                f"**{best}**. Papers: tap Find papers below.")
+        for item in found[:5]:
+            row = item["row"]
+            label = (f"#{row.get('original_ids','')} — "
+                     f"{row.get('display_name','')}")
+            st.write(f"**{label}** — score {score_text(row)} · "
+                     f"{row.get('confidence','')}")
+            st.caption("Matched words: " + ", ".join(item["matched_words"]))
+            st.button("Open detail", key=f"upload_open_{key}_{row.get('unique_no','')}",
+                      on_click=goto, args=("Problem Detail", label))
+        if not found:
+            st.warning("No related problem matches these words. "
+                       "Change the search words above — no result was invented.")
+    _find_papers_section(query, f"upload_{key}")
+
+
+def _render_upload_result(result, data=None, rows=None, domain_mapping=None):
+    # Clear summary first, so the user sees what was found without
+    # scrolling through every detail (owner feedback 29 Dec 2026).
+    auto = st.session_state.get(f"autonomous_{result['sha256']}") or {}
+    verdict = auto.get("verdict") or auto.get("result")
+    st.success(
+        "**What we found**\n\n"
+        f"- File: **{result['file_name']}** ({result['size_human']})\n"
+        f"- Evidence lines: **{len(result.get('notes') or [])}** · "
+        f"Gap signals: **{len(result.get('gap_signals') or [])}** · "
+        f"DOIs detected: **{len(result.get('dois') or [])}**\n"
+        + (f"- Dataset test verdict: **{verdict}**\n" if verdict else "")
+        + "- Related problems and papers: **Step 2 below**\n"
+        "- Hypothesis and locked criteria: **Step 3 below**")
+    st.markdown("#### Step 1 — What the platform read")
     st.success(f"File read: **{result['file_name']}** "
                f"({result['size_human']}, {result['extension']})")
     st.caption(f"SHA-256: `{result['sha256']}`")
+    if result.get("processing_seconds") is not None:
+        st.caption(f"Reading time on the server: "
+                   f"{result['processing_seconds']} second(s) "
+                   "(upload transfer time depends on your internet).")
     st.write(f"Confidence: {CONFIDENCE_LABEL.get(result['confidence'], result['confidence'])}")
     if result["kind"] == "document":
         if result.get("pages") is not None:
@@ -1299,9 +1487,16 @@ def _render_upload_result(result, data=None):
                        "Nothing was invented.")
         else:
             st.markdown("**Evidence lines (from your document)**")
-            for i, note in enumerate(result["notes"], start=1):
+            for i, note in enumerate(result["notes"][:2], start=1):
                 st.write(f"{i}. {note['text']}")
                 st.caption(f"Confidence: {note['confidence']} — {note['reason']}")
+            if len(result["notes"]) > 2:
+                with st.expander(
+                        f"Show all {len(result['notes'])} evidence lines"):
+                    for i, note in enumerate(result["notes"], start=1):
+                        st.write(f"{i}. {note['text']}")
+                        st.caption(f"Confidence: {note['confidence']} — "
+                                   f"{note['reason']}")
         st.markdown("**What was left out**")
         st.write(result["left_out"])
     elif result["kind"] == "image":
@@ -1366,12 +1561,13 @@ def _render_upload_result(result, data=None):
     else:
         st.write("No gap signal found by simple keyword check. "
                  "That does not prove there is no gap (Unverified).")
+    _render_upload_search(result, rows, domain_mapping)
     if workspace_feature is None:
-        st.warning("Workspace module not found next to the dashboard. "
-                   "Copy workspace_feature.py beside app.py and reload.")
+        st.warning("Saving to My Workspace is temporarily unavailable. "
+                   "The upload result above is still shown.")
         return
     key = result["sha256"][:12]
-    st.markdown("**Hypothesis and locked test criteria**")
+    st.markdown("#### Step 3 — Hypothesis and locked test criteria")
     st.caption("Write the hypothesis and lock the criteria BEFORE running "
                "a test. PASS means locked criteria were met; it does not "
                "prove the hypothesis is true.")
@@ -1451,7 +1647,11 @@ def home_start_panels(rows, domain_mapping=None):
         if query:
             found = search_problems(rows, query, domain_mapping)
             matches = [item["row"] for item in found]
-            st.write(f"**{len(matches)} matching problem(s).**")
+            best = (matches[0].get("display_name", "")
+                    if matches else "none")
+            st.info(f"**What we found:** {len(matches)} matching "
+                    f"problem(s). Best match first: **{best}**. "
+                    "Tap Open detail for full evidence.")
             for item in found[:5]:
                 row = item["row"]
                 label = (f"#{row.get('original_ids','')} — "
@@ -1462,7 +1662,7 @@ def home_start_panels(rows, domain_mapping=None):
                          f"{domain_text(row, domain_mapping)}")
                 st.caption("Matched words: "
                            + ", ".join(item["matched_words"]))
-                st.button(f"Open detail: {row.get('display_name','')}",
+                st.button("Open detail",
                           key=f"open_{row.get('unique_no','')}",
                           on_click=goto,
                           args=("Problem Detail", label))
@@ -1480,11 +1680,19 @@ def home_start_panels(rows, domain_mapping=None):
         st.subheader("Path B — Upload Your File")
         st.caption("Upload your own file. Maximum size: 100 MB. "
                    "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG. "
-                   "A CSV/XLSX dataset is tested automatically: pattern, "
-                   "hypothesis, locked criteria, PASS/FAIL/INCONCLUSIVE.")
+                   "After upload, related problems are searched and "
+                   "papers can be found. A CSV/XLSX dataset is tested "
+                   "automatically: pattern, "
+                   "hypothesis, locked criteria, PASS/FAIL/INCONCLUSIVE. "
+                   "Upload time depends on your internet: a large file "
+                   "(for example 70 MB) can take a few minutes on mobile "
+                   "data, and that transfer time cannot be reduced by "
+                   "the platform. Wi-Fi is faster. Once the file "
+                   "arrives, reading it usually takes a few seconds. "
+                   "Please wait on this page until Step 1 appears below.")
         if upload_feature is None:
-            st.warning("Upload module not found next to the dashboard. "
-                       "Copy upload_feature.py beside app.py and reload.")
+            st.warning("Uploads are temporarily unavailable. "
+                       "Problem Search (Path A) still works.")
             return
         uploaded = st.file_uploader(
             "Choose a file (maximum 100 MB)",
@@ -1492,28 +1700,71 @@ def home_start_panels(rows, domain_mapping=None):
                   "json", "jpg", "jpeg", "png"],
             key="home_upload")
         if uploaded is not None:
-            data = uploaded.getvalue()
-            try:
-                result = upload_feature.analyse_upload(uploaded.name, data)
-            except upload_feature.UploadRefused as exc:
-                st.error(str(exc))
-                return
+            # Cache the analysis for this exact file in the session, so
+            # typing search words or tapping a button does not re-read
+            # or re-copy a large file on every Streamlit rerun. The file
+            # bytes are only fetched when analysis (or a dataset test /
+            # image display) actually needs them.
+            cache_key = (getattr(uploaded, "file_id", None)
+                         or f"{uploaded.name}:{getattr(uploaded, 'size', '')}")
+            cached = st.session_state.get("upload_result_cache")
+            data = None
+            if cached and cached.get("key") == cache_key:
+                result = cached["result"]
+                if result.get("kind") in ("dataset", "image"):
+                    data = uploaded.getvalue()
+            else:
+                data = uploaded.getvalue()
+                size_mb = len(data) / (1024 * 1024)
+                status = st.empty()
+                status.info(
+                    f"File received: **{uploaded.name}** ({size_mb:.1f} MB). "
+                    "Now reading it on the server — this part usually "
+                    "takes a few seconds. Please wait, do not close "
+                    "this page. Step 1 and the Step 2 search will "
+                    "appear below.")
+                try:
+                    started = time.perf_counter()
+                    with st.spinner("Reading your file…"):
+                        result = upload_feature.analyse_upload(
+                            uploaded.name, data)
+                    result["processing_seconds"] = round(
+                        time.perf_counter() - started, 2)
+                except upload_feature.UploadRefused as exc:
+                    status.empty()
+                    st.error(str(exc))
+                    return
+                except Exception:
+                    status.empty()
+                    st.error(
+                        "This file could not be read. It may be damaged, "
+                        "password-protected, or in an unusual format. "
+                        "Nothing was invented. Please try saving it "
+                        "again, exporting it as PDF, or uploading a "
+                        "smaller copy.")
+                    return
+                status.empty()
+                st.session_state["upload_result_cache"] = {
+                    "key": cache_key, "result": result}
             seen_key = f"logged_{result['sha256']}"
             if not st.session_state.get(seen_key):
                 try:
+                    if data is None:
+                        data = uploaded.getvalue()
                     upload_feature.record_upload(
                         uploaded.name, data, result["extension"],
-                        result["summary"])
+                        result["summary"], digest=result["sha256"])
                     st.session_state[seen_key] = True
                 except OSError as exc:
                     st.warning(f"File was read, but the local uploads log "
                                f"could not be written: {exc}")
-            _render_upload_result(result, data)
+            _render_upload_result(result, data, rows, domain_mapping)
     st.divider()
 
 
 def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
-    st.title("Unified AI Scientific Discovery Platform")
+    st.title("ProblemVerdict")
+    st.caption("Problem → Evidence → Hypothesis → Test")
     st.write("**One line:** find a scientific problem, see its evidence and "
              "confidence label, and check the cheapest (₹0) test — with every "
              "PASS and FAIL recorded.")
@@ -1528,10 +1779,21 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
             "shows recorded PASS and FAIL tests, Confidence Claims shows "
             "how strong each claim is, and Help explains everything in "
             "simple steps.")
-    st.caption("Honest status on 28 December 2026: 100 problems screened "
-               "(confidence Partial), first real-data pilot PASS recorded; "
-               "user proof is still pending and business demand is Unverified. "
-               "A score is a signal, not proof of demand or a working solution.")
+    nav1, nav2, nav3 = st.columns(3)
+    with nav1:
+        st.button("My Workspace / Sign in", key="home_go_workspace",
+                  on_click=goto, args=("My Workspace",))
+    with nav2:
+        st.button("Failure Memory", key="home_go_failure",
+                  on_click=goto, args=("Failure Memory",))
+    with nav3:
+        st.button("Help", key="home_go_help",
+                  on_click=goto, args=("Help",))
+    st.caption("Honest status: 100 problems screened (confidence Partial), "
+               "real-data pilot results recorded, and cloud workspace "
+               "available. Wider user proof is still pending and business "
+               "demand is Unverified. A score is a signal, not proof of "
+               "demand or a working solution.")
     scored = [r for r in rows if total_score(r) is not None]
     ready = [r for r in rows if r.get("register_status") == "Ready for review"]
     recon = [r for r in rows if is_reconstructed(r)]
@@ -1574,6 +1836,9 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
         flag_note = flagged_domain_note(domain_entry(row, domain_mapping))
         if flag_note:
             st.warning(flag_note)
+        label = f"#{row.get('original_ids','')} — {row.get('display_name','')}"
+        st.button("Open detail", key=f"top_open_{row.get('unique_no','')}",
+                  on_click=goto, args=("Problem Detail", label))
     st.info("Scores are based on evidence; check the confidence label. "
             "There is no guarantee of any discovery or business success.")
 
@@ -1596,13 +1861,14 @@ def screen_list(rows, domain_mapping=None, domain_mapping_note=""):
     confidences = sorted({r.get("confidence", "") for r in rows if r.get("confidence")})
     statuses = sorted({r.get("register_status", "") for r in rows if r.get("register_status")})
     name_statuses = sorted({r.get("name_status", "") for r in rows if r.get("name_status")})
-    sel_original = st.multiselect(
-        "Original domain (of the 25, primary mapping)", original_domains)
-    sel_domains = st.multiselect("Domain (proposed)", domains)
-    sel_conf = st.multiselect("Confidence", confidences)
-    sel_status = st.multiselect("Register status", statuses)
-    sel_name = st.multiselect("Name status", name_statuses)
-    sort_by = st.selectbox("Sort", ["Total score (high to low)", "Original ID", "Name (A–Z)"])
+    with st.expander("Filters and sorting (optional)"):
+        sel_original = st.multiselect(
+            "Original domain (of the 25, primary mapping)", original_domains)
+        sel_domains = st.multiselect("Domain (proposed)", domains)
+        sel_conf = st.multiselect("Confidence", confidences)
+        sel_status = st.multiselect("Register status", statuses)
+        sel_name = st.multiselect("Name status", name_statuses)
+        sort_by = st.selectbox("Sort", ["Total score (high to low)", "Original ID", "Name (A–Z)"])
 
     out = rows
     matched_by_id = {}
@@ -1781,6 +2047,15 @@ def screen_failure_memory(rows, failure_path=DEFAULT_FAILURE_MEMORY,
              "A failed entry cannot be deleted or hidden. This screen "
              "only **reads** the Reproducibility engine records.")
     failures, note = load_failure_memory(failure_path)
+    tests_preview, _tests_note = load_test_records(test_log_path)
+    pass_count = sum(1 for e in tests_preview if e.get("verdict") == "PASS")
+    fail_count = sum(1 for e in tests_preview if e.get("verdict") == "FAIL")
+    cols = st.columns(3)
+    cols[0].metric("Recorded FAILs", len(failures))
+    cols[1].metric("Recorded PASS tests", pass_count)
+    cols[2].metric("Recorded FAIL tests", fail_count)
+    st.caption("Newest recorded tests are further down this page. "
+               "Pipeline run records are at the end.")
     st.caption(note)
     st.caption("Historical records are shown with an English display "
                "translation where an early record was written in Hinglish. "
@@ -2093,9 +2368,8 @@ def _render_cloud_signin(local_data):
     keeps working whether or not cloud is configured or signed in."""
     st.subheader("Cloud account (optional)")
     if cloud_workspace is None:
-        st.info("Cloud module not found next to the dashboard. "
-                "Copy cloud_workspace.py beside app.py and reload. "
-                "Local workspace below still works.")
+        st.info("Cloud sign-in is temporarily unavailable. "
+                "The local workspace below still works on this device.")
         return
     _cloud_configure_from_secrets()
     status = cloud_workspace.status()
@@ -2109,8 +2383,11 @@ def _render_cloud_signin(local_data):
                  "HTTPS; it is never stored by this platform.")
         email = st.text_input("Email", key="cloud_email",
                               placeholder="you@example.com")
-        password = st.text_input("Password", key="cloud_password",
-                                 type="password")
+        password = st.text_input(
+            "Password", key="cloud_password", type="password",
+            placeholder="At least 10 characters for a new account",
+            help="Use Sign in if you already have an account. Use Create "
+                 "account only the first time.")
         col1, col2, col3 = st.columns(3)
         with col1:
             if st.button("Sign in", key="cloud_signin"):
@@ -2139,8 +2416,9 @@ def _render_cloud_signin(local_data):
                     st.info(cloud_workspace.request_password_reset(email))
                 except cloud_workspace.CloudError as exc:
                     st.error(str(exc))
-        st.caption("New password must be at least 10 characters. "
-                   "Forgot password emails you a reset link from Supabase.")
+        st.caption("First time here? Choose Create account, confirm the "
+                   "email we send, then Sign in. New passwords need at "
+                   "least 10 characters. Forgot password emails a reset link.")
         return
     st.success(f"Signed in as **{session.get('email', '')}**. This cloud "
                "workspace is yours only (Row Level Security: other users "
@@ -2207,8 +2485,8 @@ def screen_workspace():
              "phone and laptop, or use the local workspace on this "
              "computer without any account.")
     if workspace_feature is None:
-        st.error("Workspace module not found next to the dashboard. "
-                 "Copy workspace_feature.py beside app.py and reload.")
+        st.error("My Workspace is temporarily unavailable. "
+                 "Home search and upload still work.")
         return
     data = workspace_feature.load_workspace()
     _render_cloud_signin(data)
@@ -2228,8 +2506,7 @@ def screen_workspace():
         workspace_feature.save_workspace(data)
         st.success("Name saved in this local workspace.")
     if data.get("user_name"):
-        st.write(f"Welcome, **{data['user_name']}**. You are the first "
-                 "user of this platform.")
+        st.write(f"Welcome, **{data['user_name']}**.")
     st.button("Upload a file (Home, Path B)", key="ws_go_upload",
               on_click=goto, args=("Home",))
 
@@ -2308,12 +2585,12 @@ def screen_workspace():
 
 
 def screen_help():
-    st.title("Help — how to use this platform")
+    st.title("Help — how to use ProblemVerdict")
     st.markdown(
         "### Purpose\n"
         "**Problem → Evidence → Existing Technology → Research Gap → "
         "Hypothesis → Test → Result recorded.**\n\n"
-        "This is a scientific discovery platform. It is not a student "
+        "ProblemVerdict is a scientific discovery platform. It is not a student "
         "revision app.\n")
     st.markdown(
         "### Start in 4 simple steps\n"
@@ -2354,8 +2631,10 @@ def screen_help():
         "verified. Gap signals need human review.\n"
         "- Scanned PDFs and photos: text inside is not read yet (no OCR). "
         "The platform will say so; it will not invent evidence.\n"
-        "- My Workspace is local only. No password, no cloud account. "
-        "On Streamlit Cloud it can be lost on restart.\n"
+        "- My Workspace has two parts. The optional cloud account keeps "
+        "the same workspace on phone and laptop. The local workspace is "
+        "only on this device/browser and can be lost when the app restarts; "
+        "do not store private or patient data there.\n"
         "- No Evidence → No Claim. No Valid Reason → No Verdict. A PASS "
         "means locked criteria were met; it does not prove a hypothesis "
         "is true. No discovery or business success is guaranteed.\n")
@@ -2366,7 +2645,7 @@ def screen_help():
 def main():
     if st is None:
         raise SystemExit("Streamlit is not installed. Run: pip install -r requirements.txt")
-    st.set_page_config(page_title="Scientific Discovery Platform", layout="wide")
+    st.set_page_config(page_title="ProblemVerdict", layout="wide")
     st.markdown(
         "<style>"
         "[data-testid='stMetricValue']{font-size:1.6rem}"
@@ -2378,8 +2657,8 @@ def main():
         ".stButton>button{width:100%;min-height:44px}"
         "div[data-testid='stHorizontalBlock']{flex-wrap:wrap}}"
         "</style>", unsafe_allow_html=True)
-    st.sidebar.title("Scientific Discovery Platform")
-    st.sidebar.caption("Evidence, confidence labels and recorded tests.")
+    st.sidebar.title("ProblemVerdict")
+    st.sidebar.caption("Problem → Evidence → Hypothesis → Test")
     with st.sidebar.expander("Data file settings (advanced)"):
         csv_name = st.text_input("Register data file",
                                  os.path.basename(DEFAULT_CSV))
@@ -2422,9 +2701,9 @@ def main():
     if st.session_state.get("screen") not in SCREENS:
         st.session_state["screen"] = "Home"
     screen = st.sidebar.radio("Screen", SCREENS, key="screen")
-    st.sidebar.caption("Register data is read-only. Your uploaded file is "
-                       "read on Home (Path B). My Workspace is local only, "
-                       "no password and no cloud account.")
+    st.sidebar.caption("Start on Home: search a problem or upload a file. "
+                       "Sign in in My Workspace to keep the same workspace "
+                       "on phone and laptop.")
     if screen == "Home":
         screen_home(rows, domain_mapping, domain_mapping_note)
     elif screen == "My Workspace":
