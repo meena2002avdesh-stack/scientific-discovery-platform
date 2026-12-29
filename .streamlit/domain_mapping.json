@@ -1,0 +1,485 @@
+{
+  "source": "../DOMAIN_MAPPING_DEC24.md",
+  "source_date": "2026-12-24",
+  "note": "Primary mapping proposal — the register CSV was not modified by this mapping. Decision on the 5 flagged proposed domains was made on 24 December 2026: the original 25 domains stay, no new domain; #1-10 are a separate Platform Capability category; other flagged problems map to the nearest domain. The laptop database check on 27 December 2026 confirmed 25 domain rows and the register was imported into evidence_register (100 rows). Mapping register rows into the problems table is still pending (Partial).",
+  "decision": "24 December 2026 — recommendation accepted (DOMAIN_DECISION_SHEET_DEC24.md)",
+  "decision_source": "../DOMAIN_DECISION_SHEET_DEC24.md",
+  "flag_meaning": "Decision made on 24 December 2026; 25 domain rows confirmed on the laptop on 27 December 2026; mapping into the problems table is still pending (Partial).",
+  "confidence": "Partial",
+  "register_rows": 100,
+  "proposed_domains_total": 61,
+  "flagged_proposed_domains": [
+    "Assistive Technology & AI",
+    "Assistive Technology & Healthcare",
+    "Education",
+    "Occupational Health",
+    "Research & AI"
+  ],
+  "original_25_domains": [
+    "Artificial Intelligence & Machine Learning",
+    "Computer Science & Software",
+    "Electrical Engineering",
+    "Mechanical Engineering",
+    "Civil Engineering",
+    "Electronics & Semiconductor",
+    "Robotics & Automation",
+    "Space Science & Technology",
+    "Physics",
+    "Chemistry",
+    "Materials Science",
+    "Biotechnology",
+    "Medical & Healthcare",
+    "Neuroscience",
+    "Agriculture & Food Technology",
+    "Environmental Science",
+    "Energy & Renewable Technology",
+    "Nuclear Technology",
+    "Quantum Technology",
+    "Nanotechnology",
+    "Telecommunications",
+    "Transportation & Mobility",
+    "Water Technology",
+    "Industrial Manufacturing",
+    "Climate Science"
+  ],
+  "mappings": {
+    "AI, Energy & Water": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Three parts; AI is primary, Energy/Water are secondary.",
+      "problems_in_register": 1
+    },
+    "Agriculture": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 3
+    },
+    "Agriculture & Climate": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Agriculture is primary; Climate Science is secondary.",
+      "problems_in_register": 2
+    },
+    "Agriculture & Environment": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Agriculture is primary; Environmental Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Aquaculture & Food": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Food is primary; there is no separate aquaculture domain.",
+      "problems_in_register": 1
+    },
+    "Assistive Technology & AI": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Artificial Intelligence & Machine Learning is primary, Robotics & Automation is a secondary note; no new domain. 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending (Partial).",
+      "problems_in_register": 2,
+      "decision_status": "Decision made (24 Dec 2026); 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending — Partial",
+      "secondary_note": "Robotics & Automation secondary note"
+    },
+    "Assistive Technology & Healthcare": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Medical & Healthcare is primary, Assistive Technology is a secondary note; no new domain. 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending (Partial).",
+      "problems_in_register": 1,
+      "decision_status": "Decision made (24 Dec 2026); 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending — Partial",
+      "secondary_note": "Assistive Technology secondary note"
+    },
+    "Climate": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 3
+    },
+    "Climate & Disaster Resilience": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate Science is primary for Flood (#100); there is no separate disaster-resilience domain.",
+      "problems_in_register": 1
+    },
+    "Climate & Environment": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate is primary; Environmental Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Climate & HVAC": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate is primary; HVAC is Mechanical/Electrical secondary.",
+      "problems_in_register": 1
+    },
+    "Climate & Industry": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate is primary; Industrial Manufacturing is secondary.",
+      "problems_in_register": 1
+    },
+    "Climate & Infrastructure": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Climate is primary; Civil Engineering is secondary.",
+      "problems_in_register": 1
+    },
+    "Climate & Weather": {
+      "original_domain": "Climate Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Weather sits inside climate.",
+      "problems_in_register": 1
+    },
+    "Construction & Materials": {
+      "original_domain": "Civil Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Construction sits inside Civil Engineering; Materials Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Education": {
+      "original_domain": "Computer Science & Software",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Computer Science & Software is primary (edtech), Education is a secondary note; no new domain. 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending (Partial).",
+      "problems_in_register": 1,
+      "decision_status": "Decision made (24 Dec 2026); 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending — Partial",
+      "secondary_note": "Education secondary note"
+    },
+    "Electrical & Energy": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical is primary; Energy is secondary.",
+      "problems_in_register": 1
+    },
+    "Electrical & Industry": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical is primary; Industrial Manufacturing is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 5
+    },
+    "Energy & Aviation": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Transportation & Mobility is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy & Electrical": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Electrical is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy & Environment": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Environmental Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy & Health": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Medical & Healthcare is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy & Industry": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Industrial Manufacturing is secondary.",
+      "problems_in_register": 1
+    },
+    "Energy & Materials": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; Materials Science may be a secondary note.",
+      "problems_in_register": 5
+    },
+    "Energy & Safety": {
+      "original_domain": "Energy & Renewable Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Energy is primary; there is no separate safety domain among the 25.",
+      "problems_in_register": 2
+    },
+    "Environment": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 2
+    },
+    "Environment & Water": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Environment is primary; Water Technology is secondary.",
+      "problems_in_register": 2
+    },
+    "Food": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Food sits inside this domain.",
+      "problems_in_register": 1
+    },
+    "Food & Agriculture": {
+      "original_domain": "Agriculture & Food Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 1
+    },
+    "Health & Climate": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Health is primary; Climate Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Healthcare": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 9
+    },
+    "Healthcare & Biotechnology": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Healthcare is primary; Biotechnology is secondary.",
+      "problems_in_register": 1
+    },
+    "Industry & Chemistry": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry is primary; Chemistry is secondary.",
+      "problems_in_register": 1
+    },
+    "Industry & Climate": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry is primary; Climate Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Industry & Energy": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry is primary; Energy is secondary.",
+      "problems_in_register": 1
+    },
+    "Industry & Water": {
+      "original_domain": "Industrial Manufacturing",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Industry is primary; Water Technology is secondary.",
+      "problems_in_register": 1
+    },
+    "Infrastructure": {
+      "original_domain": "Civil Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Infrastructure sits inside Civil Engineering.",
+      "problems_in_register": 1
+    },
+    "Materials": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 1
+    },
+    "Materials & Biotechnology": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials is primary; Biotechnology is secondary.",
+      "problems_in_register": 1
+    },
+    "Materials & Industry": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials is primary; Industrial Manufacturing is secondary.",
+      "problems_in_register": 2
+    },
+    "Materials & Infrastructure": {
+      "original_domain": "Materials Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Materials is primary; Civil Engineering is secondary.",
+      "problems_in_register": 1
+    },
+    "Occupational Health": {
+      "original_domain": "Medical & Healthcare",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): Medical & Healthcare is primary, Occupational Safety is a secondary note; no new domain. 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending (Partial).",
+      "problems_in_register": 1,
+      "decision_status": "Decision made (24 Dec 2026); 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending — Partial",
+      "secondary_note": "Occupational Safety secondary note"
+    },
+    "Ocean": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "There is no separate ocean domain; Environmental Science is the nearest match.",
+      "problems_in_register": 1
+    },
+    "Ocean & Climate": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "There is no separate ocean domain; Environmental Science is nearest, Climate Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Ocean & Disaster Warning": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "There is no disaster-warning domain; Environment/Climate are nearest.",
+      "problems_in_register": 1
+    },
+    "Ocean & Environment": {
+      "original_domain": "Environmental Science",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Both parts sit inside Environmental Science.",
+      "problems_in_register": 1
+    },
+    "Quantum Technology": {
+      "original_domain": "Quantum Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Exact match.",
+      "problems_in_register": 2
+    },
+    "Research & AI": {
+      "original_domain": "Artificial Intelligence & Machine Learning",
+      "mapping_type": "FLAG",
+      "flagged": true,
+      "reason": "Decision (24 Dec 2026): #1-10 are platform capabilities, not domain problems — separate Platform Capability category; domain note Artificial Intelligence & Machine Learning. 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending (Partial).",
+      "problems_in_register": 10,
+      "decision_status": "Decision made (24 Dec 2026); 25 domain rows confirmed on laptop 27 Dec 2026; problems-table mapping pending — Partial",
+      "secondary_note": "Domain note: Artificial Intelligence & Machine Learning",
+      "category": "Platform Capability"
+    },
+    "Semiconductors": {
+      "original_domain": "Electronics & Semiconductor",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 1
+    },
+    "Semiconductors & Electronics": {
+      "original_domain": "Electronics & Semiconductor",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "The name is reversed; the domain is the same.",
+      "problems_in_register": 1
+    },
+    "Space Science": {
+      "original_domain": "Space Science & Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 1
+    },
+    "Transport & Electrical Engineering": {
+      "original_domain": "Electrical Engineering",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Electrical Engineering is primary for TRD (#99), Transportation & Mobility is secondary.",
+      "problems_in_register": 1
+    },
+    "Transport & Infrastructure": {
+      "original_domain": "Transportation & Mobility",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Transport is primary; Civil Engineering is secondary.",
+      "problems_in_register": 1
+    },
+    "Water": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Seedha",
+      "flagged": false,
+      "reason": "Direct name match.",
+      "problems_in_register": 4
+    },
+    "Water & Energy": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water is primary; Energy is secondary.",
+      "problems_in_register": 1
+    },
+    "Water & Environment": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water is primary; Environmental Science is secondary.",
+      "problems_in_register": 1
+    },
+    "Water & Health": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water is primary; Medical & Healthcare is secondary.",
+      "problems_in_register": 1
+    },
+    "Water & Healthcare": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water is primary; Medical & Healthcare is secondary.",
+      "problems_in_register": 1
+    },
+    "Water & Sanitation": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Sanitation goes with Water Technology.",
+      "problems_in_register": 1
+    },
+    "Water & Urban Infrastructure": {
+      "original_domain": "Water Technology",
+      "mapping_type": "Kareeb",
+      "flagged": false,
+      "reason": "Water is primary; Civil Engineering is secondary.",
+      "problems_in_register": 1
+    }
+  }
+}
