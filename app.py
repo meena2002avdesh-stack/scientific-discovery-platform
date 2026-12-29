@@ -1681,86 +1681,29 @@ def _render_feedback_box():
 
 
 
-def _upload_waiting_indicator():
-    """Animated waiting guidance for Path B (owner request, 29 Dec 2026).
+def _upload_guidance():
+    """Calm Path B guidance shown before any file is chosen.
 
-    Honest limit: Streamlit's file_uploader transfer happens in the
-    browser and the server code only runs again after the whole file
-    arrives. The server is not told when the user picks a file and is
-    given no percentage, so a real progress bar cannot be shown and no
-    percentage is invented. This panel is therefore always visible in
-    Path B with a moving (indeterminate) spinner: after choosing a
-    file, if the green "File received" message and the Search button
-    have not appeared yet, the upload is still not finished.
+    Honest limit: Streamlit cannot tell the server when the user picks
+    a file in the browser; server code runs again only after the whole
+    file arrives. An animated "Uploading" panel shown from page open
+    therefore looks like an upload is already running before the user
+    has chosen anything (first-user report, 29 Dec 2026). So before
+    upload this is short, still guidance only. The animated spinner is
+    used only in a state the server knows: analysing after the user
+    taps Search (st.spinner in home_start_panels).
     """
-    st.markdown(
-        """
-        <style>
-        .pv-upload-wait {
-            border: 1px solid rgba(128,128,128,0.45);
-            border-radius: 0.6rem;
-            padding: 0.7rem 0.9rem;
-            margin: 0.4rem 0 0.6rem 0;
-        }
-        .pv-spinner {
-            display: inline-block;
-            width: 18px; height: 18px;
-            border: 3px solid rgba(128,128,128,0.35);
-            border-top-color: #2e9e5b;
-            border-radius: 50%;
-            vertical-align: -4px;
-            margin-right: 0.5rem;
-            animation: pv-spin 0.9s linear infinite;
-        }
-        @keyframes pv-spin { to { transform: rotate(360deg); } }
-        .pv-dots::after {
-            content: "";
-            animation: pv-dots 1.6s steps(4, end) infinite;
-        }
-        @keyframes pv-dots {
-            0% { content: ""; }
-            25% { content: "."; }
-            50% { content: ".."; }
-            75% { content: "..."; }
-        }
-        .pv-bar {
-            height: 8px;
-            border-radius: 4px;
-            margin-top: 0.55rem;
-            background: linear-gradient(90deg,
-                rgba(128,128,128,0.25) 25%,
-                #2e9e5b 50%,
-                rgba(128,128,128,0.25) 75%);
-            background-size: 200% 100%;
-            animation: pv-slide 1.4s linear infinite;
-        }
-        @keyframes pv-slide {
-            from { background-position: 200% 0; }
-            to { background-position: -200% 0; }
-        }
-        </style>
-        <div class="pv-upload-wait">
-          <span class="pv-spinner"></span>
-          <strong>After you choose a file: Uploading<span
-          class="pv-dots"></span></strong><br>
-          Keep this page open and wait. The upload is <strong>not
-          finished</strong> until the green
-          <strong>✅ File received</strong> message and the
-          <strong>🔎 Search</strong> button appear
-          below. The moving bar is only a waiting sign — this site
-          cannot measure the exact percentage, so no percentage is
-          shown.<br>
-          Expected waiting time: under 20 MB usually seconds to about
-          a minute; 20–50 MB can take a few minutes; 50–200 MB can
-          take many minutes and may get stuck (our own 73.1 MB file
-          did not finish in 14 minutes on Wi-Fi). If no green message
-          appears after about 5 minutes for a small file, or about
-          10 minutes for a large file, treat the upload as stuck:
-          use the text search below, a smaller file, or a PDF export.
-          <div class="pv-bar"></div>
-        </div>
-        """,
-        unsafe_allow_html=True)
+    st.info(
+        "**Choose a file below.** After choosing, keep this page open "
+        "and wait for the green **✅ File received** message and the "
+        "**🔎 Search** button below the upload — then press Search. "
+        "While searching, **Finding your results…** will show until "
+        "the results appear. The file name alone does not mean the "
+        "upload has finished.\n\n"
+        "Size guide: under 20 MB usually works well; 20–50 MB can be "
+        "slow; over 50 MB may get stuck here even on Wi-Fi (our own "
+        "73.1 MB test did not finish). For a large file, compress it, "
+        "export as PDF, or use the text search below — it always works.")
 
 
 def home_start_panels(rows, domain_mapping=None):
@@ -1810,36 +1753,17 @@ def home_start_panels(rows, domain_mapping=None):
                            "word — no result was invented.")
     with col_b:
         st.subheader("Path B — Upload Your File")
-        st.caption("Upload your own file. Maximum size: 200 MB. "
-                   "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG. "
-                   "After upload, related problems are searched and "
-                   "papers can be found. A CSV/XLSX dataset is tested "
-                   "automatically: pattern, "
-                   "hypothesis, locked criteria, PASS/FAIL/INCONCLUSIVE. "
-                   "Size guidance from our own live test: under 20 MB "
-                   "usually works well; 20-50 MB can be slow; over "
-                   "50 MB may get stuck on Streamlit Cloud even on "
-                   "Wi-Fi (our 73.1 MB PPTX did not finish in 14 "
-                   "minutes). For a large file, compress pictures, "
-                   "export as PDF, split it, or use the text-only "
-                   "search below the upload box — it is always "
-                   "visible, so you can search without waiting "
-                   "for a large upload. The 200 MB limit applies, but large files may still stall on Streamlit Cloud; 200 MB is not a reliability promise. "
-                   "Once the file "
-                   "arrives, reading it usually takes a few seconds. "
-                   "Important: the file name chip appears immediately, "
-                   "but the file is still uploading then. When the "
-                   "upload finishes, a green \"File received\" message "
-                   "and a 🔎 Search button appear below — "
-                   "tap that button and the result shows directly "
-                   "underneath. If no button appears after a few "
-                   "minutes, the upload is stuck: try Wi-Fi, a smaller "
-                   "file, or exporting the file as PDF.")
+        st.caption("Upload your own file (maximum 200 MB): PDF, DOCX, "
+                   "PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG. After "
+                   "upload, related problems and papers are searched. "
+                   "A CSV/XLSX dataset is tested automatically: "
+                   "pattern, hypothesis, locked criteria, "
+                   "PASS/FAIL/INCONCLUSIVE.")
         if upload_feature is None:
             st.warning("Uploads are temporarily unavailable. "
                        "Problem Search (Path A) still works.")
             return
-        _upload_waiting_indicator()
+        _upload_guidance()
         uploaded = st.file_uploader(
             "Choose a file (maximum 200 MB)",
             type=["pdf", "docx", "pptx", "txt", "md", "csv", "xlsx",
@@ -1863,9 +1787,13 @@ def home_start_panels(rows, domain_mapping=None):
                 f"✅ File received by the server: **{uploaded.name}** "
                 f"({size_mb:.1f} MB). Upload finished — now tap the "
                 "search button below.")
+            # Owner design (29 Dec 2026): a clear search-icon button
+            # directly below the upload; pressing it starts the search.
             clicked = st.button(
                 "🔎 Search",
-                key="home_upload_search_btn")
+                key="home_upload_search_btn",
+                type="primary",
+                use_container_width=True)
             result = None
             data = None
             if already and not clicked:
@@ -1875,13 +1803,12 @@ def home_start_panels(rows, domain_mapping=None):
             elif clicked:
                 data = uploaded.getvalue()
                 status = st.empty()
-                status.info(
-                    f"Reading **{uploaded.name}** on the server — "
-                    "this part usually takes a few seconds. Please "
-                    "wait, do not close this page.")
+                # Owner design (29 Dec 2026): exact text while the
+                # search runs, until the results appear below.
+                status.info("🔎 Finding your results…")
                 try:
                     started = time.perf_counter()
-                    with st.spinner("Reading your file and searching…"):
+                    with st.spinner("Finding your results…"):
                         result = upload_feature.analyse_upload(
                             uploaded.name, data)
                     result["processing_seconds"] = round(
@@ -1901,9 +1828,11 @@ def home_start_panels(rows, domain_mapping=None):
                         "smaller copy.")
                 status.empty()
             else:
-                st.info("Tap **🔎 Search** above. "
-                        "The result — What we found, Step 1 and the "
-                        "Step 2 search — will appear directly below.")
+                st.info("Press **🔎 Search** above. "
+                        "**Finding your results…** will show while "
+                        "searching, then the result — What we found, "
+                        "Step 1 and the Step 2 search — will appear "
+                        "directly below.")
             if result is not None:
                 seen_key = f"logged_{result['sha256']}"
                 if not st.session_state.get(seen_key):
