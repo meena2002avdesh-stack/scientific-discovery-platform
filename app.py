@@ -37,6 +37,7 @@ To run (on a laptop):
     streamlit run app.py
 """
 import csv
+import datetime
 import difflib
 import json
 import os
@@ -1632,9 +1633,140 @@ def _render_upload_result(result, data=None, rows=None, domain_mapping=None):
                            "criteria first. No verdict without criteria.")
 
 
+def _render_feedback_box():
+    """Feedback box (owner request 29 Dec 2026).
+
+    Saved to workspace_data/feedback.jsonl beside the app. Honest storage
+    note: on Streamlit Cloud local storage is temporary and can be lost
+    on restart, so this is not yet a permanent feedback inbox.
+    """
+    st.markdown("#### 💬 Feedback — tell us what did not work")
+    st.caption("Found a problem, or have an idea? Write it here. "
+               "Feedback is saved on this server; on Streamlit Cloud "
+               "local storage is temporary and may be lost when the "
+               "app restarts, so please also keep your own copy of "
+               "anything important.")
+    rating = st.selectbox(
+        "How was your experience?",
+        ["Not rated", "Good", "Okay", "Bad — something did not work"],
+        key="feedback_rating")
+    text = st.text_area(
+        "Your feedback",
+        key="feedback_text",
+        placeholder="Example: I uploaded a 73 MB PPTX and no result appeared.")
+    name = st.text_input("Your name (optional)", key="feedback_name")
+    if st.button("Send feedback", key="feedback_send"):
+        if not text.strip():
+            st.warning("Please write your feedback first — nothing was sent.")
+            return
+        entry = {
+            "time_utc": datetime.datetime.now(
+                datetime.timezone.utc).isoformat(),
+            "rating": rating,
+            "feedback": text.strip(),
+            "name": name.strip(),
+        }
+        try:
+            folder = os.path.join(BASE, "workspace_data")
+            os.makedirs(folder, exist_ok=True)
+            with open(os.path.join(folder, "feedback.jsonl"),
+                      "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(entry, ensure_ascii=False) + "\n")
+            st.success("Thank you — your feedback was saved. "
+                       "Reminder: on Streamlit Cloud this storage is "
+                       "temporary and may be lost on app restart.")
+        except OSError as exc:
+            st.error(f"Feedback could not be saved on this server: {exc}. "
+                     "Please copy your text and share it another way.")
+
+
+
+def _upload_waiting_indicator():
+    """Animated waiting guidance for Path B (owner request, 29 Dec 2026).
+
+    Honest limit: Streamlit's file_uploader transfer happens in the
+    browser and the server code only runs again after the whole file
+    arrives. The server is not told when the user picks a file and is
+    given no percentage, so a real progress bar cannot be shown and no
+    percentage is invented. This panel is therefore always visible in
+    Path B with a moving (indeterminate) spinner: after choosing a
+    file, if the green "File received" message and the Search button
+    have not appeared yet, the upload is still not finished.
+    """
+    st.markdown(
+        """
+        <style>
+        .pv-upload-wait {
+            border: 1px solid rgba(128,128,128,0.45);
+            border-radius: 0.6rem;
+            padding: 0.7rem 0.9rem;
+            margin: 0.4rem 0 0.6rem 0;
+        }
+        .pv-spinner {
+            display: inline-block;
+            width: 18px; height: 18px;
+            border: 3px solid rgba(128,128,128,0.35);
+            border-top-color: #2e9e5b;
+            border-radius: 50%;
+            vertical-align: -4px;
+            margin-right: 0.5rem;
+            animation: pv-spin 0.9s linear infinite;
+        }
+        @keyframes pv-spin { to { transform: rotate(360deg); } }
+        .pv-dots::after {
+            content: "";
+            animation: pv-dots 1.6s steps(4, end) infinite;
+        }
+        @keyframes pv-dots {
+            0% { content: ""; }
+            25% { content: "."; }
+            50% { content: ".."; }
+            75% { content: "..."; }
+        }
+        .pv-bar {
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 0.55rem;
+            background: linear-gradient(90deg,
+                rgba(128,128,128,0.25) 25%,
+                #2e9e5b 50%,
+                rgba(128,128,128,0.25) 75%);
+            background-size: 200% 100%;
+            animation: pv-slide 1.4s linear infinite;
+        }
+        @keyframes pv-slide {
+            from { background-position: 200% 0; }
+            to { background-position: -200% 0; }
+        }
+        </style>
+        <div class="pv-upload-wait">
+          <span class="pv-spinner"></span>
+          <strong>After you choose a file: Uploading<span
+          class="pv-dots"></span></strong><br>
+          Keep this page open and wait. The upload is <strong>not
+          finished</strong> until the green
+          <strong>✅ File received</strong> message and the
+          <strong>🔎 Search</strong> button appear
+          below. The moving bar is only a waiting sign — this site
+          cannot measure the exact percentage, so no percentage is
+          shown.<br>
+          Expected waiting time: under 20 MB usually seconds to about
+          a minute; 20–50 MB can take a few minutes; 50–200 MB can
+          take many minutes and may get stuck (our own 73.1 MB file
+          did not finish in 14 minutes on Wi-Fi). If no green message
+          appears after about 5 minutes for a small file, or about
+          10 minutes for a large file, treat the upload as stuck:
+          use the text search below, a smaller file, or a PDF export.
+          <div class="pv-bar"></div>
+        </div>
+        """,
+        unsafe_allow_html=True)
+
+
 def home_start_panels(rows, domain_mapping=None):
     """Path A and Path B together at the top of Home (owner decision)."""
     st.markdown("## Start here — search a problem, or upload your file")
+    pending_upload = None  # (result, data) rendered full width below
     col_a, col_b = st.columns(2)
     with col_a:
         st.subheader("Path A — Problem Search")
@@ -1678,87 +1810,156 @@ def home_start_panels(rows, domain_mapping=None):
                            "word — no result was invented.")
     with col_b:
         st.subheader("Path B — Upload Your File")
-        st.caption("Upload your own file. Maximum size: 100 MB. "
+        st.caption("Upload your own file. Maximum size: 200 MB. "
                    "PDF, DOCX, PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG. "
                    "After upload, related problems are searched and "
                    "papers can be found. A CSV/XLSX dataset is tested "
                    "automatically: pattern, "
                    "hypothesis, locked criteria, PASS/FAIL/INCONCLUSIVE. "
-                   "Upload time depends on your internet: a large file "
-                   "(for example 70 MB) can take a few minutes on mobile "
-                   "data, and that transfer time cannot be reduced by "
-                   "the platform. Wi-Fi is faster. Once the file "
+                   "Size guidance from our own live test: under 20 MB "
+                   "usually works well; 20-50 MB can be slow; over "
+                   "50 MB may get stuck on Streamlit Cloud even on "
+                   "Wi-Fi (our 73.1 MB PPTX did not finish in 14 "
+                   "minutes). For a large file, compress pictures, "
+                   "export as PDF, split it, or use the text-only "
+                   "search below the upload box — it is always "
+                   "visible, so you can search without waiting "
+                   "for a large upload. The 200 MB limit applies, but large files may still stall on Streamlit Cloud; 200 MB is not a reliability promise. "
+                   "Once the file "
                    "arrives, reading it usually takes a few seconds. "
-                   "Please wait on this page until Step 1 appears below.")
+                   "Important: the file name chip appears immediately, "
+                   "but the file is still uploading then. When the "
+                   "upload finishes, a green \"File received\" message "
+                   "and a 🔎 Search button appear below — "
+                   "tap that button and the result shows directly "
+                   "underneath. If no button appears after a few "
+                   "minutes, the upload is stuck: try Wi-Fi, a smaller "
+                   "file, or exporting the file as PDF.")
         if upload_feature is None:
             st.warning("Uploads are temporarily unavailable. "
                        "Problem Search (Path A) still works.")
             return
+        _upload_waiting_indicator()
         uploaded = st.file_uploader(
-            "Choose a file (maximum 100 MB)",
+            "Choose a file (maximum 200 MB)",
             type=["pdf", "docx", "pptx", "txt", "md", "csv", "xlsx",
                   "json", "jpg", "jpeg", "png"],
             key="home_upload")
         if uploaded is not None:
-            # Cache the analysis for this exact file in the session, so
-            # typing search words or tapping a button does not re-read
-            # or re-copy a large file on every Streamlit rerun. The file
-            # bytes are only fetched when analysis (or a dataset test /
-            # image display) actually needs them.
+            # The uploaded object only exists after the transfer to the
+            # server has finished. The file chip in the browser appears
+            # immediately, long before that, which made a large mobile
+            # upload look finished when nothing had arrived yet (owner
+            # test, 29 Dec 2026: 73.1 MB PPTX, no result). So: show a
+            # clear "File received" state plus an explicit search-like
+            # button, and render the result full width directly below
+            # the panels, not squeezed inside this column.
             cache_key = (getattr(uploaded, "file_id", None)
                          or f"{uploaded.name}:{getattr(uploaded, 'size', '')}")
             cached = st.session_state.get("upload_result_cache")
+            already = bool(cached and cached.get("key") == cache_key)
+            size_mb = (getattr(uploaded, "size", 0) or 0) / (1024 * 1024)
+            st.success(
+                f"✅ File received by the server: **{uploaded.name}** "
+                f"({size_mb:.1f} MB). Upload finished — now tap the "
+                "search button below.")
+            clicked = st.button(
+                "🔎 Search",
+                key="home_upload_search_btn")
+            result = None
             data = None
-            if cached and cached.get("key") == cache_key:
+            if already and not clicked:
                 result = cached["result"]
                 if result.get("kind") in ("dataset", "image"):
                     data = uploaded.getvalue()
-            else:
+            elif clicked:
                 data = uploaded.getvalue()
-                size_mb = len(data) / (1024 * 1024)
                 status = st.empty()
                 status.info(
-                    f"File received: **{uploaded.name}** ({size_mb:.1f} MB). "
-                    "Now reading it on the server — this part usually "
-                    "takes a few seconds. Please wait, do not close "
-                    "this page. Step 1 and the Step 2 search will "
-                    "appear below.")
+                    f"Reading **{uploaded.name}** on the server — "
+                    "this part usually takes a few seconds. Please "
+                    "wait, do not close this page.")
                 try:
                     started = time.perf_counter()
-                    with st.spinner("Reading your file…"):
+                    with st.spinner("Reading your file and searching…"):
                         result = upload_feature.analyse_upload(
                             uploaded.name, data)
                     result["processing_seconds"] = round(
                         time.perf_counter() - started, 2)
+                    st.session_state["upload_result_cache"] = {
+                        "key": cache_key, "result": result}
                 except upload_feature.UploadRefused as exc:
-                    status.empty()
+                    result = None
                     st.error(str(exc))
-                    return
                 except Exception:
-                    status.empty()
+                    result = None
                     st.error(
                         "This file could not be read. It may be damaged, "
                         "password-protected, or in an unusual format. "
                         "Nothing was invented. Please try saving it "
                         "again, exporting it as PDF, or uploading a "
                         "smaller copy.")
-                    return
                 status.empty()
-                st.session_state["upload_result_cache"] = {
-                    "key": cache_key, "result": result}
-            seen_key = f"logged_{result['sha256']}"
-            if not st.session_state.get(seen_key):
-                try:
-                    if data is None:
-                        data = uploaded.getvalue()
-                    upload_feature.record_upload(
-                        uploaded.name, data, result["extension"],
-                        result["summary"], digest=result["sha256"])
-                    st.session_state[seen_key] = True
-                except OSError as exc:
-                    st.warning(f"File was read, but the local uploads log "
-                               f"could not be written: {exc}")
-            _render_upload_result(result, data, rows, domain_mapping)
+            else:
+                st.info("Tap **🔎 Search** above. "
+                        "The result — What we found, Step 1 and the "
+                        "Step 2 search — will appear directly below.")
+            if result is not None:
+                seen_key = f"logged_{result['sha256']}"
+                if not st.session_state.get(seen_key):
+                    try:
+                        if data is None:
+                            data = uploaded.getvalue()
+                        upload_feature.record_upload(
+                            uploaded.name, data, result["extension"],
+                            result["summary"], digest=result["sha256"])
+                        st.session_state[seen_key] = True
+                    except OSError as exc:
+                        st.warning(
+                            "File was read, but the local uploads log "
+                            f"could not be written: {exc}")
+                pending_upload = (result, data)
+        st.markdown("#### 🔎 Search without uploading "
+                    "(text only — always available)")
+        st.caption("No need to wait for a large upload. If a file "
+                   "over about 50 MB does not finish, "
+                   "do not keep waiting. Type or paste the file "
+                   "title and a few important lines here. Only "
+                   "this small text is sent, so it works even "
+                   "when the large file cannot upload. This "
+                   "searches related problems and papers; it "
+                   "does not read the whole file.")
+        text_query = st.text_area(
+            "File title and important lines",
+            key="large_file_text_query",
+            placeholder="Example: TRD OHE insulator flashover")
+        if st.button("🔎 Search with this text",
+                     key="large_file_text_search_btn"):
+            words = " ".join(text_query.split()[:30])
+            if not words:
+                st.warning("Type the file title or a few "
+                           "important lines first.")
+            elif rows:
+                found = search_problems(rows, words, domain_mapping)
+                best = (found[0]["row"].get("display_name", "")
+                        if found else "none")
+                st.info(f"**What we found:** {len(found)} related "
+                        f"problem(s). Best match first: **{best}**.")
+                for item in found[:5]:
+                    row = item["row"]
+                    label = (f"#{row.get('original_ids','')} — "
+                             f"{row.get('display_name','')}")
+                    st.write(f"**{label}** — score "
+                             f"{score_text(row)} · "
+                             f"{row.get('confidence','')}")
+                    st.caption("Matched words: " + ", ".join(
+                        item["matched_words"]))
+                _find_papers_section(words, "large_file_text")
+    if pending_upload is not None:
+        # Full width, directly under the panels: no hunting, no squeeze.
+        st.markdown("### 📄 Your upload result")
+        _render_upload_result(pending_upload[0], pending_upload[1],
+                              rows, domain_mapping)
     st.divider()
 
 
@@ -1789,6 +1990,7 @@ def screen_home(rows, domain_mapping=None, domain_mapping_note=""):
     with nav3:
         st.button("Help", key="home_go_help",
                   on_click=goto, args=("Help",))
+    _render_feedback_box()
     st.caption("Honest status: 100 problems screened (confidence Partial), "
                "real-data pilot results recorded, and cloud workspace "
                "available. Wider user proof is still pending and business "
@@ -2516,7 +2718,7 @@ def screen_workspace():
     uploads = workspace_feature.read_uploads_log(log_path)
     if not uploads:
         st.write("No uploads yet. Go to Home, Path B, and upload a file "
-                 "(maximum 100 MB).")
+                 "(maximum 200 MB).")
     for entry in uploads[:20]:
         st.write(f"**{entry.get('file_name','')}** "
                  f"({entry.get('extension','')}, "
@@ -2597,7 +2799,7 @@ def screen_help():
         "1. **Search a problem (Home, Path A):** type a word like "
         "*railway* or *water*. Tap **Open detail** on a result.\n"
         "2. **Or upload your file (Home, Path B):** PDF, DOCX, PPTX, TXT, "
-        "MD, CSV, XLSX, JSON, JPG or PNG, maximum **100 MB**. You will see "
+        "MD, CSV, XLSX, JSON, JPG or PNG, maximum **200 MB**. You will see "
         "evidence lines, detected DOIs and research gap signals, each "
         "with a confidence label.\n"
         "3. **Hypothesis and locked criteria:** write the hypothesis and "

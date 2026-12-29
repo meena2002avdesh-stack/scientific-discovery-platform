@@ -2,9 +2,13 @@
 """Real upload feature for the Unified AI Scientific Discovery Platform.
 
 Path B on the Home screen: a user uploads their own file - PDF, DOCX,
-PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG (maximum 100 MB, decided by
-the platform owner on 28 December 2026; all common formats added the
-same day at his instruction that everything should work)
+PPTX, TXT, MD, CSV, XLSX, JSON, JPG or PNG (maximum 200 MB, decided by
+the platform owner on 29 December 2026, replacing the earlier 100 MB
+limit; all common formats added on 28 December 2026 at his instruction
+that everything should work. Large files may still stall on Streamlit
+Cloud: a 73.1 MB PPTX did not finish in 14 minutes on Wi-Fi in the
+first-user live test, so 200 MB is the accepted limit, not a reliability
+promise. A robust direct-to-storage upload route is still pending.)
 and the platform reads it locally, shows its SHA-256 hash, and gives
 evidence lines (documents) or basic statistics (datasets), every note with
 a confidence label and an honest "what was left out" section.
@@ -43,7 +47,7 @@ from collections import Counter
 from datetime import datetime, timezone
 from xml.etree import ElementTree
 
-MAX_UPLOAD_BYTES = 100 * 1024 * 1024  # 100 MB, owner's decision 28 Dec 2026
+MAX_UPLOAD_BYTES = 200 * 1024 * 1024  # 200 MB, owner's decision 29 Dec 2026
 # Large-file safety limits (29 Dec 2026, after a 73 MB PPTX upload):
 # slide text is read, media parts are never decompressed, and extracted
 # text is capped so one huge file cannot hang the page on every rerun.
@@ -89,8 +93,8 @@ def check_upload(name, data):
     if size > MAX_UPLOAD_BYTES:
         raise UploadRefused(
             f"This file is {human_size(size)} ({size:,} bytes). The maximum upload size is "
-            f"100 MB. Please upload a smaller file, or split it into parts "
-            f"under 100 MB. Nothing was read or stored.")
+            f"200 MB. Please upload a smaller file, or split it into parts "
+            f"under 200 MB. Nothing was read or stored.")
     return ext, size
 
 

@@ -12,7 +12,7 @@ paths on Streamlit Cloud (`_resolve_path` checks the same folder first):
 
 - `app.py`, `upload_feature.py`, `workspace_feature.py` — the platform
 - `requirements.txt` — streamlit, pypdf
-- `.streamlit/config.toml` — `maxUploadSize = 100` (100 MB upload limit)
+- `.streamlit/config.toml` — `maxUploadSize = 200`, `maxMessageSize = 250` (200 MB upload limit, owner decision 29 Dec 2026)
 - `master_evidence_register.csv` — 100 problems, all Partial
 - `domain_mapping.json` — original 25 domains mapping
 - `failure_memory.json` / `failure_memory.md` — 11 records, 2 FAIL
@@ -49,7 +49,7 @@ paths on Streamlit Cloud (`_resolve_path` checks the same folder first):
   the server's temporary disk; saved notes/tests can disappear when the
   app restarts, and there is no account or password. It is a personal
   scratch space, not cloud storage. The same applies to the uploads log.
-- Upload limit is 100 MB per file (`.streamlit/config.toml` plus the
+- Upload limit is 200 MB per file (`.streamlit/config.toml` plus the
   check inside `upload_feature.py`).
 - The register, Failure Memory, and test log are read-only in the app;
   new real test records are added through the controlled sync procedure,
@@ -75,3 +75,7 @@ SUPABASE_URL and SUPABASE_ANON_KEY in Streamlit Cloud -> app Settings ->
 Secrets (never in GitHub or chat; never the service_role key or database
 password). Without Secrets the app honestly shows local workspace only.
 Deployment still needs Avdesh's explicit approval.
+
+
+## Large upload stuck on Wi-Fi (29 Dec 2026)
+Our 73.1 MB PPTX did not finish uploading on the live site in 14 minutes, even on Wi-Fi. GitHub web upload selected 21 files while this package has 22: the hidden `.streamlit` folder is easily missed in the file picker, so the live widget still showed the 200 MB default instead of our 100 MB config. Create it manually on GitHub if needed: Add file -> Create new file -> name `.streamlit/config.toml` -> paste `[server]` then `maxUploadSize = 100` and `maxMessageSize = 200` -> Commit. That fixes the displayed limit, not large-file transfer reliability. Guidance: under 20 MB usually works, 20-50 MB slow, over 50 MB may stick; compress pictures, export PDF, split the file, or use the in-app text-only search. Robust large-file route is direct-to-Supabase-Storage upload (design in LARGE_UPLOAD_WIFI_INVESTIGATION_DEC29.md), not yet built.
